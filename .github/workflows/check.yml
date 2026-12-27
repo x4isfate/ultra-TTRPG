@@ -1,0 +1,29 @@
+name: Check
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      # Ready packages for a manual install, kept for two weeks
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ultra-foundry
+          path: dist/*.zip
+          retention-days: 14

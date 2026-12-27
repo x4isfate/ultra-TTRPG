@@ -1,0 +1,55 @@
+# Looks for a new Vitruvium release every day and brings it here as a pull request.
+# Vitruvium is only read. If something breaks, the pull request says so and nothing reaches main by itself.
+name: Sync Vitruvium
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-vitruvium
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - id: upstream
+        run: node tools/sync-core.mjs --check
+      - name: Already proposed
+        id: branch
+        if: steps.upstream.outputs.update == 'true'
+        env:
+          TAG: ${{ steps.upstream.outputs.tag }}
+        run: |
+          if git ls-remote --exit-code --heads origin "sync/vitruvium-$TAG" >/dev/null; then echo "fresh=false"; else echo "fresh=true"; fi >> "$GITHUB_OUTPUT"
+      - name: Take the release
+        if: steps.branch.outputs.fresh == 'true'
+        env:
+          TAG: ${{ steps.upstream.outputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          npm ci
+          node tools/sync-core.mjs --tag "$TAG"
+          npm run manifest
+          RESULT="Lint and tests pass."
+          if ! { npm run lint && npm test; } > check.log 2>&1; then RESULT="**Checks fail, look before merging.** Last lines:"$'\n\n```\n'"$(tail -n 40 check.log)"$'\n```'; fi
+          rm -f check.log
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "sync/vitruvium-$TAG"
+          git add system upstream.json modules
+          git commit -m "Sync the core with Vitruvium $TAG"
+          git push origin "sync/vitruvium-$TAG"
+          gh pr create --title "Vitruvium $TAG" --head "sync/vitruvium-$TAG" --base main \
+            --body "New release: https://github.com/x4isfate/vitruvium/releases/tag/$TAG"$'\n\n'"$RESULT"
