@@ -31,8 +31,11 @@ jobs:
         if: steps.upstream.outputs.update == 'true'
         env:
           TAG: ${{ steps.upstream.outputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        # Looks at pull requests, not branches: a run that pushed the branch but failed to open one is tried again
         run: |
-          if git ls-remote --exit-code --heads origin "sync/vitruvium-$TAG" >/dev/null; then echo "fresh=false"; else echo "fresh=true"; fi >> "$GITHUB_OUTPUT"
+          COUNT=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=all&head=$GITHUB_REPOSITORY_OWNER:sync/vitruvium-$TAG" --jq length)
+          if [ "$COUNT" -gt 0 ]; then echo "fresh=false"; else echo "fresh=true"; fi >> "$GITHUB_OUTPUT"
       - name: Take the release
         if: steps.branch.outputs.fresh == 'true'
         env:
@@ -50,6 +53,6 @@ jobs:
           git switch -c "sync/vitruvium-$TAG"
           git add system upstream.json modules
           git commit -m "Sync the core with Vitruvium $TAG"
-          git push origin "sync/vitruvium-$TAG"
+          git push --force origin "sync/vitruvium-$TAG"
           gh pr create --title "Vitruvium $TAG" --head "sync/vitruvium-$TAG" --base main \
             --body "New release: https://github.com/x4isfate/vitruvium/releases/tag/$TAG"$'\n\n'"$RESULT"
