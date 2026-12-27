@@ -1,0 +1,15 @@
+{
+  "ULTRA_WESTERN": {
+    "Pack": { "items": "Western: weapons, gear, domains", "adventures": "Western: ready fights", "folder": "Ultra: Western" },
+    "Status": { "tied": "Tied up" },
+    "Action": { "free": "Untie" },
+    "Card": {
+      "free": "The ropes are cut",
+      "freeText": "is free and can move",
+      "offer": "A ready fight: “The Hostage at the Ranch”",
+      "offerText": "A scene, eight fighters and notes for the GM (in Russian). Press the button and choose “Import”.",
+      "open": "Open"
+    },
+    "Notify": { "tied": "{name} is tied up and has to be freed first." }
+  }
+}

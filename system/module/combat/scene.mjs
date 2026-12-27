@@ -27,8 +27,23 @@ export function tokenDistance(a, b) {
   return distanceBetween(centerOf(a), centerOf(b), a.parent?.grid ?? canvas.grid);
 }
 
+/**
+ * Height of a token: its own elevation plus the regions it stands in. A region raises fighters when
+ * its flags.ultra.height is set (a porch, a roof, a hill), so nobody has to type elevations by hand.
+ */
+export function heightOf(token) {
+  const { x, y } = centerOf(token);
+  const elevation = token.elevation ?? 0;
+  let height = elevation;
+  for ( const region of token.parent?.regions ?? [] ) {
+    const raise = Number(region.flags?.ultra?.height);
+    if ( raise && region.testPoint({ x, y, elevation }) ) height += raise;
+  }
+  return height;
+}
+
 /** 1: a is higher than b, −1: lower, 0: level. */
-export const elevationOf = (a, b) => Math.sign((a.elevation ?? 0) - (b.elevation ?? 0));
+export const elevationOf = (a, b) => Math.sign(heightOf(a) - heightOf(b));
 
 /** Centres of the grid spaces around a point. */
 export function neighbourCentres(point, grid = canvas.grid) {

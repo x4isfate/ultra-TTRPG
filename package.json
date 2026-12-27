@@ -1,13 +1,16 @@
 {
   "name": "ultra-ttrpg",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "description": "Ultra: a Foundry VTT game system built on Vitruvium, and its setting modules",
   "scripts": {
     "sync": "node tools/sync-core.mjs",
     "manifest": "node tools/build-manifest.mjs",
+    "art": "node tools/art/western.mjs",
     "lint": "node tools/lint.mjs",
     "test": "node --test tests/*.test.mjs",
+    "preview": "node tools/preview/render.mjs",
     "build": "node tools/build.mjs"
   },
   "devDependencies": {

@@ -1,0 +1,175 @@
+{
+  "id": "ultra",
+  "title": "Ultra",
+  "description": "Тактический бой на гексах поверх системы «ВИТРУВИЙ» 0.3.0: очки действий, укрытия с прочностью, фланг, ячейки Здоровья, травмы, гранаты. Проверки и персонажи по правилам «ВИТРУВИЯ».",
+  "version": "0.1.0",
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14.371",
+    "maximum": "14"
+  },
+  "authors": [
+    {
+      "name": "4isfate",
+      "url": "https://github.com/x4isfate",
+      "flags": {}
+    }
+  ],
+  "media": [
+    {
+      "type": "icon",
+      "url": "systems/ultra/assets/logo.svg",
+      "loop": false,
+      "flags": {}
+    }
+  ],
+  "esmodules": [
+    "module/ultra.mjs"
+  ],
+  "styles": [
+    "core/styles/vitruvium.css",
+    "styles/ultra.css"
+  ],
+  "languages": [
+    {
+      "lang": "ru",
+      "name": "Русский",
+      "path": "core/lang/ru.json"
+    },
+    {
+      "lang": "ru",
+      "name": "Русский",
+      "path": "lang/ru.json"
+    },
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "core/lang/en.json"
+    },
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "documentTypes": {
+    "Actor": {
+      "character": {
+        "htmlFields": [
+          "description",
+          "notes"
+        ]
+      },
+      "npc": {
+        "htmlFields": [
+          "description",
+          "notes"
+        ]
+      }
+    },
+    "Item": {
+      "domain": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "attribute": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "property": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "status": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "level": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "aspect": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "weapon": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "armor": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "gear": {
+        "htmlFields": [
+          "description"
+        ]
+      }
+    }
+  },
+  "packs": [
+    {
+      "name": "ultra-rules",
+      "label": "ULTRA.Pack.rules",
+      "path": "packs/ultra-rules",
+      "type": "JournalEntry",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "rules",
+      "label": "VITRUVIUM.Pack.rules",
+      "path": "packs/rules",
+      "type": "JournalEntry",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    }
+  ],
+  "packFolders": [
+    {
+      "name": "Ultra",
+      "sorting": "m",
+      "color": "#ca0147",
+      "packs": [
+        "ultra-rules",
+        "rules"
+      ]
+    }
+  ],
+  "grid": {
+    "type": 2,
+    "distance": 1.5,
+    "units": "м"
+  },
+  "initiative": "1d100 + @initiative",
+  "primaryTokenAttribute": "health",
+  "secondaryTokenAttribute": "ap",
+  "url": "https://github.com/x4isfate/ultra-TTRPG",
+  "manifest": "https://github.com/x4isfate/ultra-TTRPG/releases/latest/download/system.json",
+  "download": "https://github.com/x4isfate/ultra-TTRPG/releases/download/v0.1.0/ultra.zip",
+  "license": "LICENSE",
+  "readme": "README.md",
+  "changelog": "CHANGELOG.md",
+  "flags": {
+    "ultra": {
+      "core": {
+        "id": "vitruvium",
+        "version": "0.3.0"
+      }
+    }
+  }
+}

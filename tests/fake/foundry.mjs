@@ -257,7 +257,21 @@ base.Token = class TokenDocument extends Document {
   getCenterPoint({ x = this.x, y = this.y } = {}) { return { x: x + ((this.width ?? 1) * this.parent.grid.sizeX / 2), y: y + ((this.height ?? 1) * this.parent.grid.sizeY / 2), elevation: this.elevation ?? 0 }; }
 };
 base.Tile = class TileDocument extends Document { static documentName = "Tile"; };
-base.Region = class RegionDocument extends Document { static documentName = "Region"; };
+base.Region = class RegionDocument extends Document {
+  static documentName = "Region";
+  /** Inside one of the polygons of the region, elevation is not checked. */
+  testPoint({ x, y }) {
+    return (this.shapes ?? []).some(({ type, points = [] }) => {
+      if ( type !== "polygon" ) return false;
+      let inside = false;
+      for ( let i = 0, j = points.length - 2; i < points.length; j = i, i += 2 ) {
+        const [ax, ay, bx, by] = [points[i], points[i + 1], points[j], points[j + 1]];
+        if ( ((ay > y) !== (by > y)) && (x < (((bx - ax) * (y - ay)) / (by - ay)) + ax) ) inside = !inside;
+      }
+      return inside;
+    });
+  }
+};
 base.Combatant = class Combatant extends Document {
   static documentName = "Combatant";
   get token() { return this.parent.scene.tokens.get(this._source.tokenId); }

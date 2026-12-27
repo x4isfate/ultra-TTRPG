@@ -51,11 +51,11 @@ export function currentTarget({ quiet = false } = {}) {
 }
 
 /** One of the neighbours that fits: the targeted one, the only one, or a choice. */
-async function pickNeighbour(actor, fits, { self = true, empty }) {
+export async function pickNeighbour(actor, fits, { self = true, empty = null } = {}) {
   const token = tokenOf(actor);
   if ( !token ) return warn("noToken", { name: actor.name });
   const list = adjacentTokens(token, { self }).filter(x => x.actor?.system.health && fits(x.actor));
-  if ( !list.length ) return warn(empty);
+  if ( !list.length ) return empty ? warn(empty) : null;
   const target = game.user.targets.first()?.document;
   if ( list.includes(target) ) return target;
   if ( list.length === 1 ) return list[0];
