@@ -32,8 +32,8 @@ test("a body hit: chance, action point, ammo, damage and undo", async () => {
   assert.equal(a.actor.system.ap.value, 1);
   assert.equal(a.actor.weapons[0].system.ammo.value, 2);
   assert.equal(b.actor.system.health.value, 150, "nothing happens before the GM applies");
-  await apply(card);
-  assert.equal(b.actor.system.health.value, 85);
+  await Promise.all([apply(card), apply(card)]);
+  assert.equal(b.actor.system.health.value, 85, "two presses at once count as one");
   await apply(card);
   assert.equal(b.actor.system.health.value, 85, "the same card can not hit twice");
   await undo(card);

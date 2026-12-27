@@ -6,6 +6,7 @@ import { UltraCombat } from "../documents/combat.mjs";
 import { spend, currentTarget } from "./actions.mjs";
 import { runAsGM } from "./relay.mjs";
 import { elevationOf, markedCover, tokenDistance, tokenOf } from "./scene.mjs";
+import { aimPreview, shown } from "../fx/index.mjs";
 
 const { DialogV2 } = foundry.applications.api;
 const renderTemplate = (...args) => foundry.applications.handlebars.renderTemplate(...args);
@@ -123,8 +124,10 @@ export function quickShot(actor, targetToken) {
  * @param {TokenDocument} [options.target]  the user's target by default
  * @param {"overwatch"|"suppressed"} [options.reaction]  out of turn, at a running target
  * @param {number} [options.distance]   distance measured on the way, for reactions
+ * @param {object} [options.form]       choices made in advance: no window, the scene fills in the rest
+ * @param {boolean} [options.apply]     apply the damage without the button, whatever the setting says
  */
-export async function shoot(actor, { weapon: weaponId, target, reaction = null, distance } = {}) {
+export async function shoot(actor, { weapon: weaponId, target, reaction = null, distance, form: ready = null, apply = false } = {}) {
   const weapon = actor.items.get(weaponId) ?? actor.mainWeapon;
   if ( !weapon ) return warn("noWeapon", { name: actor.name });
   if ( !actor.canAct ) return warn(actor.system.condition === "dead" ? "dead" : "dying", { name: actor.name });
@@ -136,9 +139,15 @@ export async function shoot(actor, { weapon: weaponId, target, reaction = null, 
   if ( !token ) return warn("noToken", { name: actor.name });
   if ( token === target ) return warn("selfTarget");
 
-  const form = await promptShot({ actor, weapon, token, target, reaction, distance });
+  const form = ready ? { ...sceneForm(actor, token, target, { reaction, distance }), ...ready } : await promptShot({ actor, weapon, token, target, reaction, distance });
   if ( !form ) return null;
-  return performShot({ actor, weapon, token, target, reaction, form: { ...form, ...outOfTurn(reaction) } });
+  return performShot({ actor, weapon, token, target, reaction, apply, form: { ...form, ...outOfTurn(reaction) } });
+}
+
+/** What the window would show before the shooter touches anything. */
+export function sceneForm(actor, token, target, { reaction = null, distance } = {}) {
+  const scene = sceneDefaults(token, target, { reaction: !!reaction, distance });
+  return { ...scene, crouched: scene.cover !== "none", domain: actor.system.lastDomain, manual: 0 };
 }
 
 /** A reaction always catches a running target. */
@@ -174,6 +183,7 @@ async function promptShot({ actor, weapon, token, target, reaction, distance }) 
     const form = read(root);
     const shot = computeShot(shotInput(actor, weapon, target.actor, form));
     const preview = root.querySelector("[data-preview]");
+    aim.update({ chance: shot.chance, flank: shot.flank, cover: shot.cover }, { reaction });
     if ( preview ) preview.innerHTML = await renderTemplate("systems/ultra/templates/apps/shot-preview.hbs", shotView(shot, {
       rows: describeShot(shot, { actor, form }), damage: damagePreview(shot, target.actor)
     }));
@@ -192,6 +202,7 @@ async function promptShot({ actor, weapon, token, target, reaction, distance }) 
   });
   buttons.push({ action: "cancel", label: game.i18n.localize("COMMON.Cancel") });
 
+  const aim = aimPreview(token, target);
   const result = await DialogV2.wait({
     window: { title: t("Shot.title", { name: weapon.name }), icon: "fa-solid fa-crosshairs" },
     classes: ["vitruvium", "ultra-dialog", "ultra-shot"],
@@ -208,7 +219,7 @@ async function promptShot({ actor, weapon, token, target, reaction, distance }) 
       root.addEventListener("input", ev => { if ( ev.target.type === "number" ) refresh(root); });
       refresh(root);
     }
-  });
+  }).finally(() => aim.close());
   return (result && (result !== "cancel")) ? result : null;
 }
 
@@ -236,7 +247,7 @@ export function shotView(shot, extra = {}) {
 /*  Roll                                                              */
 /* ---------------------------------------------------------------- */
 
-async function performShot({ actor, weapon, token, target, form, reaction }) {
+async function performShot({ actor, weapon, token, target, form, reaction, apply = false }) {
   const R = ULTRA.rules;
   const ability = combatAbilities(actor).find(a => (a.id === form.ability) && !a.waiting);
   if ( form.inspiration && (actor.system.inspiration.value < 1) ) return warn("noInspiration", { name: actor.name });
@@ -257,7 +268,7 @@ async function performShot({ actor, weapon, token, target, form, reaction }) {
     const roll = await new Roll("1d100").evaluate();
     rolls.push(roll);
     const result = resolveRoll(shot, roll.total);
-    const entry = { roll: roll.total, outcome: result.outcome, chance: shot.chance, crit: shot.crit, raw: result.damage, absorb: result.damage ? shot.absorb : 0, tier: shot.cover, coverDamage: 0 };
+    const entry = { roll: roll.total, outcome: result.outcome, chance: shot.chance, crit: shot.crit, raw: result.damage, damage: 0, absorb: result.damage ? shot.absorb : 0, zones: shot.zones, cover: shot.cover, flank: shot.flank, coverDamage: 0 };
     if ( result.damage ) {
       const hit = applyHits(state, [{ raw: result.damage, absorb: shot.absorb }]);
       entry.damage = hit.damage;
@@ -288,7 +299,11 @@ async function performShot({ actor, weapon, token, target, form, reaction }) {
   if ( reaction === "suppressed" ) await runAsGM("suppressFired", { target: target.uuid, missed: shots.every(s => s.outcome === "miss") });
 
   const message = await postShot({ actor, weapon, token, target, form, reaction, shot: first, shots, rolls, tile });
-  if ( game.settings.get("ultra", "autoApply") && shots.some(s => s.raw || s.coverDamage) ) await runAsGM("applyShot", { message: message.id });
+  if ( (apply || game.settings.get("ultra", "autoApply")) && shots.some(s => s.raw || s.coverDamage) ) {
+    // Health drops when the marker has stopped, not before.
+    await shown(message);
+    await runAsGM("applyShot", { message: message.id });
+  }
   return message;
 }
 
@@ -327,8 +342,9 @@ async function postShot({ actor, weapon, token, target, form, reaction, shot, sh
     speaker: Message.getSpeaker({ token: token.object, actor }),
     content, rolls, sound: CONFIG.sounds.dice,
     flags: { ultra: { shot: {
-      shooter: token.uuid, target: target.uuid, tile: tile?.uuid ?? null, weapon: weapon.id, reaction,
-      shots: shots.map(({ roll, outcome, raw, absorb, coverDamage }) => ({ roll, outcome, raw, absorb, coverDamage })),
+      shooter: token.uuid, target: target.uuid, tile: tile?.uuid ?? null, weapon: weapon.id, reaction, mode: form.mode ?? null,
+      // chance, zones, cover, flank and damage are for the show of the roll, the rest is for applying.
+      shots: shots.map(({ roll, outcome, raw, absorb, coverDamage, damage, chance, zones, cover, flank }) => ({ roll, outcome, raw, absorb, coverDamage, damage, chance, zones, cover, flank })),
       applied: null
     } } }
   }, { messageMode: game.settings.get("core", "messageMode") });

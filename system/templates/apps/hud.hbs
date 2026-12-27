@@ -33,6 +33,7 @@
     {{#each actions}}
     <button type="button" class="u-hud-btn {{#if active}}active{{/if}}" data-action="command" data-command="action" data-action-id="{{id}}" data-tooltip="{{label}}{{#if showCost}} · {{localize 'ULTRA.Unit.ap' n=cost}}{{/if}}"><i class="{{icon}}"></i></button>
     {{/each}}
+    {{#if ai.shown}}<button type="button" class="u-hud-btn ai {{#if ai.on}}active{{/if}}" data-action="toggleAi" aria-pressed="{{#if ai.on}}true{{else}}false{{/if}}" data-tooltip="{{#if ai.on}}{{localize 'ULTRA.Ai.turnOff'}}{{else}}{{localize 'ULTRA.Ai.turnOn'}}{{/if}}"><i class="fa-solid fa-robot"></i></button>{{/if}}
     {{#if myTurn}}<button type="button" class="u-hud-btn end" data-action="endTurn"><i class="fa-solid fa-forward-step"></i> {{localize 'ULTRA.Hud.endTurn'}}</button>{{/if}}
   </div>
   {{#if target}}<p class="u-hud-target">{{target}}</p>{{/if}}

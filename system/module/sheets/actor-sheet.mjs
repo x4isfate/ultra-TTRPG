@@ -1,5 +1,6 @@
 import VitruviumActorSheet from "../../core/module/sheets/actor-sheet.mjs";
 import { cellsTotal, parseLayout } from "../rules/health.mjs";
+import { flipSwitch, switchView } from "../ai/switch.mjs";
 import { runCommand } from "../apps/commands.mjs";
 import { actionsView, apView, effectsView, gearView, healthView, statsView, weaponView } from "../apps/view.mjs";
 
@@ -19,7 +20,8 @@ export default class UltraActorSheet extends VitruviumActorSheet {
       toggleEquipped: UltraActorSheet.#onToggleEquipped,
       setAmmo: UltraActorSheet.#onSetAmmo,
       stepQuantity: UltraActorSheet.#onStepQuantity,
-      deleteEffect: UltraActorSheet.#onDeleteEffect
+      deleteEffect: UltraActorSheet.#onDeleteEffect,
+      toggleAi: UltraActorSheet.#onToggleAi
     }
   };
 
@@ -50,6 +52,7 @@ export default class UltraActorSheet extends VitruviumActorSheet {
     return Object.assign(context, {
       health: healthView(actor),
       ap: apView(actor),
+      ai: switchView(actor),
       stats: statsView(actor),
       weapons: await rows("weapon", weaponView),
       armors: await rows("armor", i => ({ id: i.id, name: i.name, img: i.img, absorb: i.system.absorb, durability: i.system.durability, equipped: i.system.equipped })),
@@ -61,6 +64,10 @@ export default class UltraActorSheet extends VitruviumActorSheet {
 
   static #onCommand(event, target) {
     return runCommand(this.actor, target);
+  }
+
+  static #onToggleAi() {
+    return flipSwitch(this.actor);
   }
 
   static #onSetAp(event, target) {

@@ -9,6 +9,15 @@ import { distanceBetween } from "./scene.mjs";
  * A card stores what it did (flags.ultra.*.applied), so the same hit can not be applied twice.
  */
 
+/** Cards being worked on now: a second press, or the GM and the AI at once, must not hit twice. */
+const busy = new Set();
+const cardOperation = (name, run) => defineOperation(name, async data => {
+  if ( busy.has(data.message) ) return;
+  busy.add(data.message);
+  try { return await run(data); }
+  finally { busy.delete(data.message); }
+});
+
 /** Take durability off a cover tile. Returns the change for undo and for the card. */
 async function hitTile(tile, damage) {
   const mark = tile?.flags?.ultra?.cover;
@@ -37,7 +46,7 @@ async function undoTiles(changes) {
   }
 }
 
-defineOperation("applyShot", async ({ message: id }) => {
+cardOperation("applyShot", async ({ message: id }) => {
   const message = game.messages.get(id);
   const shot = message?.flags.ultra?.shot;
   if ( !shot || shot.applied ) return;
@@ -70,7 +79,7 @@ async function hitTileSeries(tile, blows) {
   return change;
 }
 
-defineOperation("undoShot", async ({ message: id }) => {
+cardOperation("undoShot", async ({ message: id }) => {
   const message = game.messages.get(id);
   const applied = message?.flags.ultra?.shot?.applied;
   if ( !applied ) return;
@@ -92,7 +101,7 @@ function tileCentre(tile) {
   return { x: tile.x + (tile.width * (0.5 - (tile.texture?.anchorX ?? 0.5))), y: tile.y + (tile.height * (0.5 - (tile.texture?.anchorY ?? 0.5))) };
 }
 
-defineOperation("applyBlast", async ({ message: id }) => {
+cardOperation("applyBlast", async ({ message: id }) => {
   const message = game.messages.get(id);
   const blast = message?.flags.ultra?.blast;
   if ( !blast || blast.applied ) return;
@@ -132,7 +141,7 @@ defineOperation("applyBlast", async ({ message: id }) => {
   await message.update({ "flags.ultra.blast.applied": { victims, tiles, region: region?.uuid ?? null } });
 });
 
-defineOperation("undoBlast", async ({ message: id }) => {
+cardOperation("undoBlast", async ({ message: id }) => {
   const message = game.messages.get(id);
   const applied = message?.flags.ultra?.blast?.applied;
   if ( !applied ) return;

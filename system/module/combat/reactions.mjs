@@ -5,19 +5,29 @@ import { rangeBand } from "../rules/shot.mjs";
 import { pointInFire } from "./fire.mjs";
 import { areEnemies, centerOf, clearLine, distanceBetween } from "./scene.mjs";
 
+/** Movements whose consequences are still being worked out, one after another. */
+let pending = Promise.resolve();
+export const reactionsDone = () => pending;
+
+/** Someone who may take a reaction shot without asking: the AI. Returns true when it has dealt with it. */
+let reactor = async () => false;
+export const onReaction = fn => { reactor = fn; };
+
 /**
  * What happens when a token walks: action points of the walker, fire on the ground,
  * shots of those who watch or suppress.
  */
 export function registerMovementHooks() {
-  Hooks.on("moveToken", async (token, movement, operation, user) => {
+  Hooks.on("moveToken", (token, movement, operation, user) => {
     if ( !token.actor?.system.health ) return;
-    if ( user.isSelf ) await chargeMovement(token, movement);
-    if ( game.user.isActiveGM && (movement.method !== "undo") ) {
-      const path = walkedPoints(token, movement);
+    const charged = user.isSelf ? chargeMovement(token, movement) : null;
+    const path = game.user.isActiveGM && (movement.method !== "undo") ? walkedPoints(token, movement) : [];
+    pending = Promise.all([pending, charged]).then(async () => {
+      if ( !path.length ) return;
       await catchFire(token, path);
       await offerReactions(token, path);
-    }
+    }).catch(error => console.error("Ultra | movement", error));
+    return pending;
   });
 }
 
@@ -81,14 +91,14 @@ async function offerReactions(token, path) {
   const combat = UltraCombat.fightOf(token);
   const runner = token.actor;
   if ( !combat || !path.length || token.hidden || !runner.canAct ) return;
-  const turnKey = `${combat.id}.${combat.round}.${combat.turn}`;
+  const turnKey = UltraCombat.turnKey(combat);
   for ( const key of offered ) if ( !key.startsWith(turnKey) ) offered.delete(key);
 
   const suppression = runner.getStatus("suppressed")?.flags.ultra;
   for ( const c of combat.combatants ) {
     const shooter = c.token;
     const actor = c.actor;
-    if ( !shooter || (shooter === token) || !actor?.canAct || (shooter.parent !== token.parent) ) continue;
+    if ( !shooter || (shooter === token) || !actor?.canAct || !runner.canAct || (shooter.parent !== token.parent) ) continue;
     const suppressing = suppression && (suppression.by === shooter.uuid) && !suppression.fired;
     const watching = actor.statuses.has("overwatch") && areEnemies(shooter, token);
     if ( !suppressing && !watching ) continue;
@@ -105,11 +115,12 @@ async function offerReactions(token, path) {
     offered.add(key);
     // The shot is taken at the closest visible hex of the path.
     const distance = Math.min(...seen.map(s => s.d));
-    await offerShot({ shooter, actor, token, weapon, distance, reaction: suppressing ? "suppressed" : "overwatch" });
+    const offer = { shooter, actor, token, weapon, distance, reaction: suppressing ? "suppressed" : "overwatch" };
+    if ( !await reactor(offer) ) await offerShot(offer, turnKey);
   }
 }
 
-async function offerShot({ shooter, actor, token, weapon, distance, reaction }) {
+async function offerShot({ shooter, actor, token, weapon, distance, reaction }, turn) {
   const content = await foundry.applications.handlebars.renderTemplate("systems/ultra/templates/chat/reaction-card.hbs", {
     title: game.i18n.localize(`ULTRA.Shot.${reaction}`),
     shooter: shooter.name, shooterImg: actor.img, runner: token.name, weapon: weapon.name, distance
@@ -118,7 +129,7 @@ async function offerShot({ shooter, actor, token, weapon, distance, reaction }) 
   return ChatMessage.implementation.create({
     speaker: ChatMessage.implementation.getSpeaker({ token: shooter.object, actor }),
     content, whisper: owners, sound: CONFIG.sounds.notification,
-    flags: { ultra: { reaction: { shooter: shooter.uuid, target: token.uuid, weapon: weapon.id, distance, kind: reaction, done: null } } }
+    flags: { ultra: { reaction: { shooter: shooter.uuid, target: token.uuid, weapon: weapon.id, distance, kind: reaction, turn, done: null } } }
   });
 }
 

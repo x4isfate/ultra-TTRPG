@@ -2,6 +2,7 @@ import { ULTRA } from "../config.mjs";
 import { spend } from "./actions.mjs";
 import { blastVictims } from "./apply.mjs";
 import { runAsGM } from "./relay.mjs";
+import { shown } from "../fx/index.mjs";
 import { centerOf, distanceBetween, tokenOf, tokensAround } from "./scene.mjs";
 
 const t = (key, data) => game.i18n.format(`ULTRA.${key}`, data ?? {});
@@ -10,8 +11,13 @@ const warn = (key, data) => { ui.notifications.warn(t(`Notify.${key}`, data)); r
 /**
  * Throw a grenade: the player picks a hex on the scene, everyone within one hex is hit, allies too.
  * Cover does not help, armor works.
+ * @param {Actor} actor
+ * @param {string} itemId
+ * @param {object} [options]
+ * @param {{x: number, y: number}} [options.point]  centre of the blast chosen in advance
+ * @param {boolean} [options.apply]                 apply the result without the button
  */
-export async function throwGrenade(actor, itemId) {
+export async function throwGrenade(actor, itemId, { point: given = null, apply = false } = {}) {
   const item = actor.items.get(itemId);
   if ( item?.system.config.action !== "throw" ) return null;
   if ( !actor.canAct ) return warn(actor.system.condition === "dead" ? "dead" : "dying", { name: actor.name });
@@ -20,7 +26,7 @@ export async function throwGrenade(actor, itemId) {
   if ( !token || (token.parent !== canvas.scene) ) return warn("noToken", { name: actor.name });
 
   const blast = item.system.blast;
-  const point = await pickPoint(token, blast);
+  const point = given ? { ...given, distance: distanceBetween(centerOf(token), given) } : await pickPoint(token, blast);
   if ( !point ) return null;
   if ( !await spend(actor, ULTRA.rules.apCost.throw) ) return null;
   await item.update({ "system.quantity": item.system.quantity - 1 });
@@ -36,11 +42,14 @@ export async function throwGrenade(actor, itemId) {
     speaker: Message.getSpeaker({ token: token.object, actor }),
     content,
     flags: { ultra: { blast: {
-      kind, scene: canvas.scene.id, point: { x: point.x, y: point.y }, radius: blast.radius, center: blast.center, ring: blast.ring,
+      kind, scene: canvas.scene.id, shooter: token.uuid, point: { x: point.x, y: point.y }, radius: blast.radius, center: blast.center, ring: blast.ring,
       victims: victims.map(({ uuid, raw }) => ({ uuid, raw })), applied: null
     } } }
   });
-  if ( game.settings.get("ultra", "autoApply") ) await runAsGM("applyBlast", { message: message.id });
+  if ( apply || game.settings.get("ultra", "autoApply") ) {
+    await shown(message);
+    await runAsGM("applyBlast", { message: message.id });
+  }
   return message;
 }
 

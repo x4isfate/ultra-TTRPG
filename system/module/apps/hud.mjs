@@ -1,5 +1,6 @@
 import { quickShot } from "../combat/shot.mjs";
 import { UltraCombat } from "../documents/combat.mjs";
+import { flipSwitch, switchView } from "../ai/switch.mjs";
 import { runCommand } from "./commands.mjs";
 import { actionsView, apView, effectsView, gearView, healthView, weaponView } from "./view.mjs";
 
@@ -16,7 +17,8 @@ export default class FighterPanel extends HandlebarsApplicationMixin(Application
       command: FighterPanel.#onCommand,
       swapWeapon: FighterPanel.#onSwapWeapon,
       openSheet: FighterPanel.#onOpenSheet,
-      endTurn: FighterPanel.#onEndTurn
+      endTurn: FighterPanel.#onEndTurn,
+      toggleAi: FighterPanel.#onToggleAi
     }
   };
 
@@ -50,6 +52,7 @@ export default class FighterPanel extends HandlebarsApplicationMixin(Application
       gear: actor.items.filter(i => i.type === "gear").sort((a, b) => a.sort - b.sort).map(gearView).filter(g => g.usable),
       actions: actionsView(actor),
       myTurn: UltraCombat.isTurnOf(token),
+      ai: switchView(actor),
       aim, target
     });
   }
@@ -87,6 +90,10 @@ export default class FighterPanel extends HandlebarsApplicationMixin(Application
 
   static #onOpenSheet() {
     this.actor?.sheet.render({ force: true });
+  }
+
+  static #onToggleAi() {
+    return flipSwitch(this.actor);
   }
 
   static #onEndTurn() {

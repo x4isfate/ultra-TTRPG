@@ -49,7 +49,7 @@ test("the scene: tokens stand on free hexes, covers are marked, heights work", a
   const { scene, coul, may, sam, hank } = await ranch();
   assert.equal(scene.tokens.size, 8);
   assert.equal(scene.tiles.size, 115);
-  assert.equal(scene.walls.length, map.BUILDINGS.length * 4);
+  assert.equal(scene.walls.size, map.BUILDINGS.length * 4);
   const taken = new Set([...map.COVER, ...map.BUILDINGS.flatMap(b => { const [c0, r0, c1, r1] = b.hexes; const all = []; for ( let r = r0; r <= r1; r++ ) for ( let c = c0; c <= c1; c++ ) all.push([c, r]); return all; })].map(([c, r]) => `${c},${r}`));
   for ( const [id, [c, r]] of Object.entries(map.STARTS) ) assert.ok(!taken.has(`${c},${r}`), `${id} starts on a free hex`);
   for ( const token of scene.tokens ) {

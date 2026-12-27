@@ -51,7 +51,8 @@ class Collection extends Map {
 
 const hooks = {};
 G.Hooks = {
-  on(name, fn) { (hooks[name] ??= []).push(fn); },
+  on(name, fn) { (hooks[name] ??= []).push(fn); return fn; },
+  off(name, fn) { hooks[name] = hooks[name]?.filter(f => f !== fn); },
   once(name, fn) { (hooks[name] ??= []).push(fn); },
   callAll(name, ...args) { for ( const fn of hooks[name] ?? [] ) fn(...args); return true; },
   call(name, ...args) { return (hooks[name] ?? []).every(fn => fn(...args) !== false); },
@@ -140,6 +141,7 @@ class Document {
   get isOwner() { return true; }
   testUserPermission() { return true; }
   getFlag(scope, key) { return getProperty(this._source.flags, `${scope}.${key}`); }
+  setFlag(scope, key, value) { return this.update({ [`flags.${scope}.${key}`]: value }); }
   toObject() { return clone(this._source); }
   updateSource(changes) { merge(this._source, expand(changes)); this.prepareData(); }
   prepareData() {
@@ -254,6 +256,18 @@ base.Token = class TokenDocument extends Document {
     this.object = { document: this, get controlled() { return G.canvas.tokens.controlled.includes(this); }, get actor() { return this.document.actor; }, _plannedMovement: {}, h: 100 };
   }
   get actor() { return this._actor ?? G.game.actors.get(this._source.actorId) ?? null; }
+  /** Foundry moves the token, records the path and tells everyone about it. */
+  async move(waypoints, options = {}) {
+    const list = [waypoints].flat();
+    const origin = { x: this.x, y: this.y };
+    const centres = [origin, ...list].map(p => { const { x, y } = this.getCenterPoint(p); return { x, y }; });
+    const { move } = G.CONFIG.Canvas.polygonBackends;
+    if ( centres.some((c, i) => i && move.testCollision(centres[i - 1], c, { type: "move", mode: "any" })) ) return false;
+    await this.update({ x: list.at(-1).x, y: list.at(-1).y });
+    const { spaces, cost } = this.parent.grid.measurePath(centres);
+    G.Hooks.callAll("moveToken", this, { origin, passed: { waypoints: list, spaces, cost }, recorded: true, method: "api", ...options }, {}, G.game.user);
+    return true;
+  }
   getCenterPoint({ x = this.x, y = this.y } = {}) { return { x: x + ((this.width ?? 1) * this.parent.grid.sizeX / 2), y: y + ((this.height ?? 1) * this.parent.grid.sizeY / 2), elevation: this.elevation ?? 0 }; }
 };
 base.Tile = class TileDocument extends Document { static documentName = "Tile"; };
@@ -272,6 +286,7 @@ base.Region = class RegionDocument extends Document {
     });
   }
 };
+base.Wall = class WallDocument extends Document { static documentName = "Wall"; };
 base.Combatant = class Combatant extends Document {
   static documentName = "Combatant";
   get token() { return this.parent.scene.tokens.get(this._source.tokenId); }
@@ -281,7 +296,8 @@ base.Combatant = class Combatant extends Document {
 };
 base.Scene = class Scene extends Document {
   static documentName = "Scene";
-  static embedded = { Token: "tokens", Tile: "tiles", Region: "regions" };
+  static embedded = { Token: "tokens", Tile: "tiles", Region: "regions", Wall: "walls" };
+  get dimensions() { return { sceneRect: { x: 0, y: 0, width: this._source.width ?? 5000, height: this._source.height ?? 5000 } }; }
   get grid() { return this._grid ??= new HexGrid(this._source.grid); }
 };
 base.Combat = class Combat extends Document {
@@ -464,15 +480,25 @@ G.canvas = {
 };
 G.PIXI ??= { Rectangle: class { constructor(x, y, width, height) { Object.assign(this, { x, y, width, height }); } contains(x, y) { return (x >= this.x) && (x < this.x + this.width) && (y >= this.y) && (y < this.y + this.height); } } };
 
+/** Does a segment cross a wall of the scene? Doors, one-way walls and heights are left out. */
+function crossesWall(a, b) {
+  const side = (p, q, r) => Math.sign(((q.x - p.x) * (r.y - p.y)) - ((q.y - p.y) * (r.x - p.x)));
+  return [...(G.canvas.scene?.walls ?? [])].some(({ c: [x1, y1, x2, y2] }) => {
+    const [p, q] = [{ x: x1, y: y1 }, { x: x2, y: y2 }];
+    return (side(a, b, p) !== side(a, b, q)) && (side(p, q, a) !== side(p, q, b));
+  });
+}
+
 G.CONST = {
   TOKEN_DISPLAY_MODES: { NONE: 0, OWNER: 40, ALWAYS: 50, HOVER: 30 }, TOKEN_DISPOSITIONS: { SECRET: -2, HOSTILE: -1, NEUTRAL: 0, FRIENDLY: 1 },
   ACTIVE_EFFECT_SHOW_ICON: { NEVER: 0, CONDITIONAL: 1, ALWAYS: 2 }, REGION_VISIBILITY: { ALWAYS: 2 }
 };
 G.CONFIG = {
+  debug: {},
   Actor: { documentClass: base.Actor, dataModels: {} }, Item: { documentClass: base.Item, dataModels: {} },
   Combat: { documentClass: base.Combat, initiative: {} }, Token: { movement: { actions: {} } },
   Dice: { terms: {} }, sounds: {}, statusEffects: {}, specialStatusEffects: {}, queries: {},
-  Canvas: { polygonBackends: { sight: { testCollision: () => false } } }
+  Canvas: { polygonBackends: { sight: { testCollision: crossesWall }, move: { testCollision: crossesWall } } }
 };
 Object.assign(G, { Actor: base.Actor, Item: base.Item, Combat: base.Combat, ChatMessage: base.ChatMessage });
 Set.prototype.first ??= function() { return this.values().next().value; };

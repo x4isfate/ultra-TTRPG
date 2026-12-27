@@ -124,6 +124,30 @@ export const ULTRA = {
     { lo: 66, hi: 66, id: "heart",       lethal: true, fx: { dead: 1 } }
   ],
 
+  /**
+   * How computer fighters weigh things. The unit is a point of expected damage: "kill: 45" means that
+   * felling an enemy is worth 45 damage on top of the hit itself. Values come from the combat simulation.
+   */
+  ai: {
+    minChance: 15,    // shots below this chance are not taken
+    danger: 0.6,      // weight of the damage the fighter may take, grows when Health is low
+    cover: 10,        // being covered from every enemy
+    kill: 45,
+    rescue: 120,      // bringing an ally round
+    task: 110,        // a goal of the scene, for example to untie a hostage
+    pull: 14,         // every hex closer to a goal
+    hunt: 4,          // every hex closer to the range of the weapon
+    quiet: 0.75,      // how fast the urge to attack grows when nobody shoots
+    watch: 0.35,      // chance that an enemy runs into overwatch
+    crowd: 6,         // every ally next to the fighter: one grenade would catch both
+    fire: 60,         // running through fire or standing in it
+    reload: 30,
+    throwFee: 15,     // a grenade has to beat a shot by this much
+    advantage: 12,    // what Inspiration has to add to a shot
+    extraPoint: 35,   // what Inspiration has to give as an action point
+    prone: 12         // price of lying down: the next run costs a point more
+  },
+
   /** Dice Ultra may roll: Vitruvium's d6 and dv, and d100 for combat. */
   allowedDice: [6, 100]
 };

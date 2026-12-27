@@ -49,7 +49,14 @@
       "trackMovement": "Charge AP for movement",
       "trackMovementHint": "On its turn a fighter pays 1 AP for every run within its Speed. Ctrl+Z gives back both the position and the AP.",
       "hud": "Fighter panel",
-      "hudHint": "Show Health, AP, the weapon and actions of the selected token at the bottom of the screen."
+      "hudHint": "Show Health, AP, the weapon and actions of the selected token at the bottom of the screen.",
+      "rollShow": "Roll shown on the map",
+      "rollShowHint": "A panel with the d100 strip, a line to the target, a tracer and the damage over the target. Seen by everyone who has this scene open.",
+      "rollShowFull": "Full",
+      "rollShowFast": "Fast",
+      "rollShowOff": "Off",
+      "aiPace": "Pause between AI actions, ms",
+      "aiPaceHint": "How long a fighter played by the AI waits before every next action, so that people can follow it."
     },
     "Health": {
       "title": "Health",
@@ -439,6 +446,29 @@
     },
     "TileHud": {
       "mark": "Cover: {tier}"
+    },
+    "Fx": {
+      "rolling": "Rolling 1d100…",
+      "miss": "Rolled {roll} · miss",
+      "hit": "Rolled {roll} · {outcome} · −{n}",
+      "crit": "CRIT −{n}",
+      "flank": "flank",
+      "cover": "cover: {tier}",
+      "running": "running"
+    },
+    "Ai": {
+      "switch": "AI",
+      "hint": "On its turn the fighter acts by itself: picks targets, cover and actions by the rules. It can be switched off at any moment.",
+      "turnOn": "Let the AI play this fighter",
+      "turnOff": "Take this fighter back from the AI",
+      "trackerOn": "Give to the AI. With Shift: the whole side",
+      "trackerOff": "Take back from the AI. With Shift: the whole side",
+      "waiting": "The AI is waiting: apply the damage or answer the card in chat.",
+      "stalled": "Nobody has acted for a whole round, the AI has stopped. The GM decides what is next.",
+      "gridless": "The AI needs a scene with a grid. The turn is left to the GM.",
+      "won": "{name}: no enemies are left standing. The AI has stopped, the fight can be ended.",
+      "noEnemies": "{name}: there are no enemies. The AI tells the sides by token disposition: friendly against hostile.",
+      "failed": "{name}: the AI could not finish the turn, please play it by hand. Details are in the console (F12)."
     },
     "Import": {
       "open": "Ultra web sheet",

@@ -82,6 +82,8 @@ env.dialog = options => new Promise(resolve => {
 });
 
 Object.defineProperty(foundry.applications.apps, "ready", { value: true });
+const map = new URLSearchParams(location.search).has("map") ? await import("/tools/preview/map.mjs") : null;
+if ( map ) await import("/modules/ultra-western/module/western.mjs");
 await import("/systems/ultra/module/ultra.mjs");
 for ( const hook of ["init", "setup"] ) await Hooks.callAsync(hook);
 
@@ -92,38 +94,47 @@ Hooks.on("createChatMessage", message => draw(message));
 Hooks.on("updateChatMessage", message => draw(message));
 function draw(message) {
   const li = document.getElementById(message.id) ?? chat.appendChild(Object.assign(document.createElement("div"), { id: message.id, className: "chat-message" }));
+  li.dataset.messageId = message.id;
   li.innerHTML = `<div class="message-content">${message.content}</div>`;
   Hooks.callAll("renderChatMessageHTML", message, li);
 }
 
-/** A small scene: two fighters eight hexes apart. */
-const scene = await createIn("Scene", { name: "Test", grid: { size: 100 } }, null);
-game.scenes.set(scene.id, scene);
-canvas.scene = scene;
-async function put(name, at, type, chars, items, icon) {
-  const actor = await base.Actor.implementation.create({ name, type, img: icon, items, system: { characteristics: Object.fromEntries(Object.entries(chars).map(([k, value]) => [k, { value }])) } });
-  const { x, y } = scene.grid.getTopLeftPoint({ i: at[1], j: at[0] });
-  const [token] = await scene.createEmbeddedDocuments("Token", [{ name, actorId: actor.id, x, y, width: 1, height: 1, elevation: 0, disposition: type === "character" ? 1 : -1, texture: { src: icon } }]);
-  return { actor, token };
+if ( map ) {
+  const scene = await map.openRanch();
+  globalThis.preview = { env, scene, chat, film: map.film, look: map.look, token: name => scene.tokens.find(t => t.name.includes(name)) };
 }
-const icon = kind => `systems/ultra/assets/gear/${kind}.svg`;
-const weapon = (name, damage, effective, ammo, more = {}) => ({ type: "weapon", name, img: icon("weapon"), system: { damage, effective, ammo: { value: ammo, max: ammo }, ...more } });
-const hero = await put("Помощница Мэй", [2, 2], "character", { physique: 2, movement: 3, attention: 3, thinking: 1, influence: 2, will: 2 }, [
-  weapon("Скофилд", 50, 7, 6, { feature: "fan" }), weapon("Шарпс", 105, 28, 1, { feature: "brace", twoHanded: true, equipped: false }),
-  { type: "armor", name: "Кожаный плащ", img: icon("armor"), system: { absorb: 10, durability: { value: 20, max: 30 } } },
-  { type: "gear", name: "Осколочная граната", img: icon("frag"), system: { kind: "frag" } }, { type: "gear", name: "Шприц", img: icon("syringe"), system: { kind: "syringe" } }, { type: "gear", name: "Бинт", img: icon("bandage"), system: { kind: "bandage", quantity: 2 } },
-  { type: "domain", name: "Стрелок", img: icon("weapon"), system: { level: 2, abilities: [{ name: "Навскидку", chance: 10, ap: 0, cooldown: 2 }, { name: "Второе дыхание", description: "По слову мастера" }] } },
-  { type: "attribute", name: "Меткий глаз" }
-], "/systems/ultra/assets/logo.svg");
-const enemy = await put("Главарь Ривз", [8, 2], "npc", { physique: 2, movement: 1, attention: 2 }, [weapon("Винчестер", 80, 20, 4, { twoHanded: true })], "/systems/ultra/assets/gear/weapon.svg");
-await hero.actor.update({ "system.inspiration.value": 3, "system.lastDomain": hero.actor.items.find(i => i.type === "domain").id });
-await hero.actor.takeDamage(60);
-const combat = await createIn("Combat", { scene: scene.id }, null);
-game.combat = combat;
-await combat.createEmbeddedDocuments("Combatant", [hero, enemy].map((f, i) => ({ tokenId: f.token.id, initiative: 50 - i })));
-await combat.startCombat();
-game.user.targets.add(enemy.token.object);
-
-const sheetFor = doc => new (foundry.applications.apps.DocumentSheetConfig.sheets.find(s => (s.doc === doc.documentName) && s.types.includes(doc.type)).cls)({ document: doc });
-globalThis.preview = { env, scene, hero, enemy, combat, chat, sheetFor };
+else await smallScene();
 globalThis.previewReady = true;
+
+/** Two fighters eight hexes apart. */
+async function smallScene() {
+  const scene = await createIn("Scene", { name: "Test", grid: { size: 100 } }, null);
+  game.scenes.set(scene.id, scene);
+  canvas.scene = scene;
+  async function put(name, at, type, chars, items, icon) {
+    const actor = await base.Actor.implementation.create({ name, type, img: icon, items, system: { characteristics: Object.fromEntries(Object.entries(chars).map(([k, value]) => [k, { value }])) } });
+    const { x, y } = scene.grid.getTopLeftPoint({ i: at[1], j: at[0] });
+    const [token] = await scene.createEmbeddedDocuments("Token", [{ name, actorId: actor.id, x, y, width: 1, height: 1, elevation: 0, disposition: type === "character" ? 1 : -1, texture: { src: icon } }]);
+    return { actor, token };
+  }
+  const icon = kind => `systems/ultra/assets/gear/${kind}.svg`;
+  const weapon = (name, damage, effective, ammo, more = {}) => ({ type: "weapon", name, img: icon("weapon"), system: { damage, effective, ammo: { value: ammo, max: ammo }, ...more } });
+  const hero = await put("Помощница Мэй", [2, 2], "character", { physique: 2, movement: 3, attention: 3, thinking: 1, influence: 2, will: 2 }, [
+    weapon("Скофилд", 50, 7, 6, { feature: "fan" }), weapon("Шарпс", 105, 28, 1, { feature: "brace", twoHanded: true, equipped: false }),
+    { type: "armor", name: "Кожаный плащ", img: icon("armor"), system: { absorb: 10, durability: { value: 20, max: 30 } } },
+    { type: "gear", name: "Осколочная граната", img: icon("frag"), system: { kind: "frag" } }, { type: "gear", name: "Шприц", img: icon("syringe"), system: { kind: "syringe" } }, { type: "gear", name: "Бинт", img: icon("bandage"), system: { kind: "bandage", quantity: 2 } },
+    { type: "domain", name: "Стрелок", img: icon("weapon"), system: { level: 2, abilities: [{ name: "Навскидку", chance: 10, ap: 0, cooldown: 2 }, { name: "Второе дыхание", description: "По слову мастера" }] } },
+    { type: "attribute", name: "Меткий глаз" }
+  ], "/systems/ultra/assets/logo.svg");
+  const enemy = await put("Главарь Ривз", [8, 2], "npc", { physique: 2, movement: 1, attention: 2 }, [weapon("Винчестер", 80, 20, 4, { twoHanded: true })], "/systems/ultra/assets/gear/weapon.svg");
+  await hero.actor.update({ "system.inspiration.value": 3, "system.lastDomain": hero.actor.items.find(i => i.type === "domain").id });
+  await hero.actor.takeDamage(60);
+  const combat = await createIn("Combat", { scene: scene.id }, null);
+  game.combat = combat;
+  await combat.createEmbeddedDocuments("Combatant", [hero, enemy].map((f, i) => ({ tokenId: f.token.id, initiative: 50 - i })));
+  await combat.startCombat();
+  game.user.targets.add(enemy.token.object);
+
+  const sheetFor = doc => new (foundry.applications.apps.DocumentSheetConfig.sheets.find(s => (s.doc === doc.documentName) && s.types.includes(doc.type)).cls)({ document: doc });
+  globalThis.preview = { env, scene, hero, enemy, combat, chat, sheetFor };
+}

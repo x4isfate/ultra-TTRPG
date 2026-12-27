@@ -2,7 +2,7 @@
   "id": "ultra",
   "title": "Ultra",
   "description": "Тактический бой на гексах поверх системы «ВИТРУВИЙ» 0.3.1: очки действий, укрытия с прочностью, фланг, ячейки Здоровья, травмы, гранаты. Проверки и персонажи по правилам «ВИТРУВИЯ».",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "compatibility": {
     "minimum": "14",
     "verified": "14.371",
@@ -160,7 +160,7 @@
   "secondaryTokenAttribute": "ap",
   "url": "https://github.com/x4isfate/ultra-TTRPG",
   "manifest": "https://github.com/x4isfate/ultra-TTRPG/releases/latest/download/system.json",
-  "download": "https://github.com/x4isfate/ultra-TTRPG/releases/download/v0.1.0/ultra.zip",
+  "download": "https://github.com/x4isfate/ultra-TTRPG/releases/download/v0.2.0/ultra.zip",
   "license": "LICENSE",
   "readme": "README.md",
   "changelog": "CHANGELOG.md",

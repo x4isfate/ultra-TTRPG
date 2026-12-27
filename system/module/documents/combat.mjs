@@ -91,6 +91,7 @@ export class UltraCombat extends Combat {
     if ( stunned ) await postCard("ULTRA.Tick.stunnedTitle", {
       lines: [{ name: combatant.name, img: combatant.img, text: game.i18n.format("ULTRA.Tick.stunned", { n: ULTRA.rules.stunnedAp }) }]
     });
+    Hooks.callAll("ultra.startTurn", this, combatant);
   }
 
   /** @override */
@@ -104,6 +105,11 @@ export class UltraCombat extends Combat {
     const allowed = await super._preDelete(options, user);
     if ( allowed === false ) return false;
     for ( const c of this.combatants ) if ( c.actor?.system.health && c.actor.isOwner ) await c.actor.endCombat();
+  }
+
+  /** One turn of one round: tells whether something belongs to the turn that goes on now. */
+  static turnKey(combat) {
+    return combat ? `${combat.id}.${combat.round}.${combat.turn}` : "";
   }
 
   /** Is it this token's turn in the running fight? */

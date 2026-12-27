@@ -119,7 +119,7 @@ export function buildAdventure({ makeId, stats }) {
     }),
     regions: [
       ...map.HEIGHTS.map(h => region(h.id, h.name, "#5cc8ff", h.hexes, { ultra: { height: 1.5 } })),
-      region(map.EXIT.id, map.EXIT.name, "#9ed36a", map.EXIT.hexes)
+      region(map.EXIT.id, map.EXIT.name, "#9ed36a", map.EXIT.hexes, { "ultra-western": { exit: true } })
     ],
     ownership: { default: 0 }, _stats: stats
   };

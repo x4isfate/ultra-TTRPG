@@ -32,10 +32,13 @@ export function tokenDistance(a, b) {
  * its flags.ultra.height is set (a porch, a roof, a hill), so nobody has to type elevations by hand.
  */
 export function heightOf(token) {
-  const { x, y } = centerOf(token);
-  const elevation = token.elevation ?? 0;
+  return heightAt(token.parent, centerOf(token), token.elevation ?? 0);
+}
+
+/** Height of a point for somebody with this elevation. */
+export function heightAt(scene, { x, y }, elevation = 0) {
   let height = elevation;
-  for ( const region of token.parent?.regions ?? [] ) {
+  for ( const region of scene?.regions ?? [] ) {
     const raise = Number(region.flags?.ultra?.height);
     if ( raise && region.testPoint({ x, y, elevation }) ) height += raise;
   }
@@ -82,6 +85,15 @@ export function markedCover(target, shooter) {
 export function clearLine(from, to) {
   try {
     return !CONFIG.Canvas.polygonBackends.sight.testCollision(from, to, { type: "sight", mode: "any" });
+  } catch {
+    return true;
+  }
+}
+
+/** Is the way from one hex to the next free of walls and closed doors? */
+export function clearStep(from, to) {
+  try {
+    return !CONFIG.Canvas.polygonBackends.move.testCollision(from, to, { type: "move", mode: "any" });
   } catch {
     return true;
   }

@@ -25,6 +25,9 @@ import UltraTokenRuler from "./canvas/ruler.mjs";
 import { registerTileHud } from "./canvas/tile-hud.mjs";
 import { importCharacter, registerImportButton, toActorData } from "./import.mjs";
 import { postCard } from "./chat.mjs";
+import { registerFx } from "./fx/index.mjs";
+import { idle, play, registerAi, setComputer } from "./ai/runner.mjs";
+import { registerAiSwitch } from "./ai/switch.mjs";
 
 const TEMPLATES = [
   "parts/cells", "parts/zones",
@@ -67,6 +70,9 @@ Hooks.once("init", () => {
   registerMovementHooks();
   registerTileHud();
   registerImportButton();
+  registerFx();
+  registerAi();
+  registerAiSwitch();
   foundry.applications.handlebars.loadTemplates(TEMPLATES);
 
   const panel = new FighterPanel();
@@ -78,6 +84,8 @@ Hooks.once("init", () => {
     computeShot, resolveRoll,
     defineOperation, runAsGM,
     importCharacter, toActorData,
+    /** Computer fighters: play() takes the current turn, idle() waits until nobody is acting. */
+    ai: { play: () => play(game.combat), idle, setComputer },
     panel,
     apps: { UltraActorSheet, UltraDomainSheet, UltraGearSheet, FighterPanel }
   };
@@ -104,4 +112,12 @@ function registerSettings() {
   setting("autoApply", "world", false);
   setting("trackMovement", "world", true);
   setting("hud", "client", true, () => game.ultra.panel.refresh());
+  game.settings.register("ultra", "rollShow", {
+    name: "ULTRA.Settings.rollShow", hint: "ULTRA.Settings.rollShowHint", scope: "client", config: true, type: String, default: "full",
+    choices: { full: "ULTRA.Settings.rollShowFull", fast: "ULTRA.Settings.rollShowFast", off: "ULTRA.Settings.rollShowOff" }
+  });
+  game.settings.register("ultra", "aiPace", {
+    name: "ULTRA.Settings.aiPace", hint: "ULTRA.Settings.aiPaceHint", scope: "world", config: true, type: Number, default: 800,
+    range: { min: 200, max: 3000, step: 100 }
+  });
 }

@@ -1,6 +1,6 @@
 {
   "name": "ultra-ttrpg",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Ultra: a Foundry VTT game system built on Vitruvium, and its setting modules",
@@ -17,6 +17,7 @@
     "@fortawesome/fontawesome-free": "^6.7.2",
     "@foundryvtt/foundryvtt-cli": "^1.0.3",
     "handlebars": "^4.7.8",
+    "pixi.js": "^7.4.3",
     "playwright-core": "^1.66.1"
   }
 }

@@ -50,12 +50,13 @@ export function currentTarget({ quiet = false } = {}) {
   return target;
 }
 
-/** One of the neighbours that fits: the targeted one, the only one, or a choice. */
-export async function pickNeighbour(actor, fits, { self = true, empty = null } = {}) {
+/** One of the neighbours that fits: the given one, the targeted one, the only one, or a choice. */
+export async function pickNeighbour(actor, fits, { self = true, empty = null, target: given = null } = {}) {
   const token = tokenOf(actor);
   if ( !token ) return warn("noToken", { name: actor.name });
   const list = adjacentTokens(token, { self }).filter(x => x.actor?.system.health && fits(x.actor));
   if ( !list.length ) return empty ? warn(empty) : null;
+  if ( given ) return list.includes(given) ? given : null;
   const target = game.user.targets.first()?.document;
   if ( list.includes(target) ) return target;
   if ( list.length === 1 ) return list[0];
@@ -98,10 +99,10 @@ export async function overwatch(actor, weaponId) {
 }
 
 /** Suppression: one point and two rounds, the target shoots with Hindrance until the end of its next turn. */
-export async function suppress(actor, weaponId) {
+export async function suppress(actor, weaponId, { target } = {}) {
   const weapon = actor.items.get(weaponId) ?? actor.mainWeapon;
   if ( !weapon ) return warn("noWeapon", { name: actor.name });
-  const target = currentTarget();
+  target ??= currentTarget();
   const token = tokenOf(actor);
   if ( !target || !ready(actor) ) return null;
   if ( !token ) return warn("noToken", { name: actor.name });
@@ -133,9 +134,9 @@ defineOperation("suppressFired", async ({ target, missed }) => {
 /* ---------------------------------------------------------------- */
 
 /** Bring a fallen ally round: one full cell and an injury. */
-export async function stabilize(actor) {
+export async function stabilize(actor, { target: given } = {}) {
   if ( !ready(actor) ) return null;
-  const target = await pickNeighbour(actor, a => a.system.condition === "dying", { self: false, empty: "nobodyDying" });
+  const target = await pickNeighbour(actor, a => a.system.condition === "dying", { self: false, empty: "nobodyDying", target: given });
   if ( target && !target.actor.canStandUp ) return warn("allBurnt", { name: target.name });
   if ( !target || !await spend(actor, ULTRA.rules.apCost.stabilize) ) return null;
   return runAsGM("stabilize", { target: target.uuid, by: actor.uuid });
@@ -153,9 +154,9 @@ defineOperation("stabilize", async ({ target, by }) => {
   await postCard("ULTRA.Card.stabilize", { actor: await fromUuid(by), icon: "fa-solid fa-hand-holding-medical", rolls: [roll], lines });
 });
 
-export async function extinguish(actor) {
+export async function extinguish(actor, { target: given } = {}) {
   if ( !ready(actor) ) return null;
-  const target = await pickNeighbour(actor, a => a.statuses.has("burning"), { empty: "nobodyBurning" });
+  const target = await pickNeighbour(actor, a => a.statuses.has("burning"), { empty: "nobodyBurning", target: given });
   if ( !target || !await spend(actor, ULTRA.rules.apCost.extinguish) ) return null;
   await runAsGM("removeStatus", { target: target.uuid, status: "burning" });
   return postCard("ULTRA.Card.extinguish", { actor, icon: "fa-solid fa-fire-extinguisher", lines: [line(target, t("Card.extinguishText"))] });
@@ -163,20 +164,22 @@ export async function extinguish(actor) {
 
 defineOperation("removeStatus", async ({ target, status }) => (await fromUuid(target))?.actor?.removeStatus(status));
 
+/** Who can use a syringe or a bandage. */
+export const TREATABLE = {
+  syringe: a => a.system.health.cells.some(c => c.burnt) && (a.canAct || ((a.system.condition === "dying") && !a.canStandUp)),
+  bandage: a => a.canAct && ((a.system.health.value < a.system.health.max) || a.statuses.has("bleeding"))
+};
+
 /**
  * Syringe and bandage: on yourself or a neighbour on their feet. A syringe also works on a fallen
  * fighter whose cells are all burnt, otherwise nobody could bring them round.
  */
-export async function treat(actor, itemId) {
+export async function treat(actor, itemId, { target: given } = {}) {
   const item = actor.items.get(itemId);
   const kind = item?.system.kind;
   if ( !item || (item.system.config.action !== "treat") || !ready(actor) ) return null;
   if ( item.system.quantity < 1 ) return warn("noItem", { name: item.name });
-  const fits = {
-    syringe: a => a.system.health.cells.some(c => c.burnt) && (a.canAct || ((a.system.condition === "dying") && !a.canStandUp)),
-    bandage: a => a.canAct && ((a.system.health.value < a.system.health.max) || a.statuses.has("bleeding"))
-  }[kind];
-  const target = await pickNeighbour(actor, fits, { empty: kind === "syringe" ? "nothingBurnt" : "nothingToBandage" });
+  const target = await pickNeighbour(actor, TREATABLE[kind], { empty: kind === "syringe" ? "nothingBurnt" : "nothingToBandage", target: given });
   if ( !target || !await spend(actor, ULTRA.rules.apCost[kind]) ) return null;
   await item.update({ "system.quantity": item.system.quantity - 1 });
   const result = await runAsGM("treat", { target: target.uuid, kind });

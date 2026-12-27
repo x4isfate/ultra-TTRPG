@@ -30,7 +30,9 @@ function combatSchema() {
     mods: new fields.SchemaField({ aim: int(0), defense: int(0), speed: int(0), initiative: int(0), ap: int(0) }),
     // The domain and the weapon used last, preselected in the shot window.
     lastDomain: new fields.StringField({ required: true, blank: true, initial: "" }),
-    lastWeapon: new fields.StringField({ required: true, blank: true, initial: "" })
+    lastWeapon: new fields.StringField({ required: true, blank: true, initial: "" }),
+    // The computer plays the turns of this fighter.
+    ai: new fields.SchemaField({ enabled: new fields.BooleanField({ initial: false }) })
   };
 }
 

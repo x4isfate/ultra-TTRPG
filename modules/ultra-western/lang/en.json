@@ -10,6 +10,9 @@
       "offerText": "A scene, eight fighters and notes for the GM (in Russian). Press the button and choose “Import”.",
       "open": "Open"
     },
-    "Notify": { "tied": "{name} is tied up and has to be freed first." }
+    "Notify": {
+      "tied": "{name} is tied up and has to be freed first.",
+      "saved": "{name} has reached the exit. The goal of the scene is met and the AI has stopped. To play the shootout on, press Next Turn."
+    }
   }
 }

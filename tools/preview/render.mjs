@@ -6,26 +6,35 @@ import { mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
+import { renderShow } from "./show.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const out = path.resolve(process.argv[2] ?? "dist/preview");
 mkdirSync(out, { recursive: true });
-const TYPES = { ".html": "text/html", ".mjs": "text/javascript", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".json": "application/json", ".png": "image/png", ".woff2": "font/woff2" };
+const TYPES = { ".html": "text/html", ".mjs": "text/javascript", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".json": "application/json", ".png": "image/png", ".woff2": "font/woff2", ".webp": "image/webp" };
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME ?? "/usr/bin/google-chrome" });
+const stop = async problems => { if ( problems.length ) { console.error(problems.join("\n")); await browser.close(); process.exit(1); } };
+
+/** Open the preview page. Returns the list its errors are collected in. */
+async function open(page, mode = "") {
+  const problems = [];
+  page.on("pageerror", e => problems.push(e.stack ?? e.message));
+  page.on("console", m => { if ( m.type() === "error" ) problems.push(`${m.text()} ${m.location().url}`); });
+  await page.route("http://ultra.test/**", route => {
+    const url = decodeURIComponent(new URL(route.request().url()).pathname);
+    const file = path.join(root, url.replace(/^\/systems\/ultra\//, "/system/"));
+    try { route.fulfill({ body: readFileSync(file), contentType: TYPES[path.extname(file)] }); }
+    catch { route.fulfill({ status: 404 }); }
+  });
+  await page.goto(`http://ultra.test/tools/preview/page.html?lang=${process.env.LANG_CODE ?? "ru"}&${mode}`);
+  await page.waitForFunction(() => globalThis.previewReady, null, { timeout: 15000 }).catch(() => {});
+  await stop(problems);
+  return problems;
+}
+
 const page = await browser.newPage({ viewport: { width: 1280, height: 940 } });
-const problems = [];
-page.on("pageerror", e => problems.push(e.stack ?? e.message));
-page.on("console", m => { if ( m.type() === "error" ) problems.push(`${m.text()} ${m.location().url}`); });
-await page.route("http://ultra.test/**", route => {
-  const url = decodeURIComponent(new URL(route.request().url()).pathname);
-  const file = path.join(root, url.replace(/^\/systems\/ultra\//, "/system/"));
-  try { route.fulfill({ body: readFileSync(file), contentType: TYPES[path.extname(file)] }); }
-  catch { route.fulfill({ status: 404 }); }
-});
-await page.goto(`http://ultra.test/tools/preview/page.html?lang=${process.env.LANG_CODE ?? "ru"}`);
-await page.waitForFunction(() => globalThis.previewReady, null, { timeout: 15000 }).catch(() => {});
-if ( problems.length ) { console.error(problems.join("\n")); await browser.close(); process.exit(1); }
+const problems = await open(page);
 
 const clear = () => page.evaluate(() => { document.querySelectorAll(".application").forEach(e => e.remove()); preview.chat.replaceChildren(); });
 const shot = (name, selector) => (selector ? page.locator(selector).first() : page).screenshot({ path: path.join(out, `${name}.png`) });
@@ -78,6 +87,7 @@ await page.evaluate(async () => {
 await page.waitForTimeout(200);
 await page.evaluate(() => { document.querySelectorAll(".uc-details").forEach(d => { d.open = true; }); });
 await shot("chat", "#chat");
+await stop(problems);
+await stop(await renderShow({ browser, open, out }));
 await browser.close();
-if ( problems.length ) { console.error(problems.join("\n")); process.exit(1); }
 console.log(`Saved to ${out}`);

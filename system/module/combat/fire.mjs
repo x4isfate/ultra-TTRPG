@@ -2,7 +2,7 @@ import { distanceBetween, centerOf } from "./scene.mjs";
 
 /** Fire on the ground is a Region with flags.ultra.fire = { x, y, radius, rounds }. */
 
-const fires = scene => (scene?.regions ?? []).filter(r => r.flags?.ultra?.fire);
+export const fires = scene => (scene?.regions ?? []).filter(r => r.flags?.ultra?.fire);
 
 /** Grid spaces within `radius` hexes of a point. */
 export function areaOffsets(point, radius, grid) {

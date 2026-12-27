@@ -6,11 +6,13 @@ import { fight, walk } from "./fake/world.mjs";
 import { distanceBetween, centerOf, markedCover, tokenDistance } from "../system/module/combat/scene.mjs";
 
 /**
- * Whole fights at the ranch played by simple bots through the same commands as the buttons.
+ * Whole fights at the ranch played by simple bots through the same commands as the buttons, then by the AI.
  * Nobody checks tactics here: the point is that no order of actions breaks the documents.
  */
 const FIGHTS = Number(process.env.FIGHTS ?? 30);
+const AI_FIGHTS = Number(process.env.AI_FIGHTS ?? 4);
 const ROUNDS = 25;
+await game.settings.set("ultra", "aiPace", 0);
 
 function seeded(seed) {
   let a = seed;
@@ -41,6 +43,8 @@ function path(scene, token, goal, steps) {
   return out;
 }
 
+const isComputer = token => token.actor.system.ai.enabled;
+
 function check(scene, where) {
   for ( const { name, actor } of scene.tokens ) {
     const { health, ap, combat, condition } = actor.system;
@@ -59,13 +63,15 @@ function check(scene, where) {
 
 test(`${FIGHTS} fights at the ranch run to the end without errors`, async () => {
   const real = Math.random;
-  const seen = { shots: 0, hits: 0, falls: 0, raised: 0, dead: 0, freed: 0, blasts: 0, reactions: 0, broken: 0, undone: 0, saved: 0, rounds: 0 };
+  const seen = { shots: 0, hits: 0, falls: 0, raised: 0, dead: 0, freed: 0, blasts: 0, reactions: 0, broken: 0, undone: 0, saved: 0, rounds: 0, computer: 0 };
   try {
     for ( let n = 1; n <= FIGHTS; n++ ) {
       const random = Math.random = seeded((n + Number(process.env.SEED ?? 0)) * 7919);
       const chance = p => random() < p;
       const { scene, ann } = await ranch();
       const team = d => scene.tokens.filter(t => t.disposition === d && t !== ann.token);
+      // In every fifth fight the gang belongs to the AI, the heroes to the bots.
+      if ( n % 5 === 0 ) await game.ultra.ai.setComputer(team(-1).map(t => t.actor), true);
       const combat = await fight(scene, [...scene.tokens].map(token => ({ token, actor: token.actor })).sort(() => random() - 0.5));
       let cards = game.messages.size;
       const over = () => ann.actor.system.condition === "dead" || !team(1).some(t => t.actor.canAct) || !team(-1).some(t => t.actor.canAct);
@@ -75,7 +81,8 @@ test(`${FIGHTS} fights at the ranch run to the end without errors`, async () => 
         for ( const card of [...game.messages].slice(cards) ) {
           const { shot, blast, reaction } = card.flags?.ultra ?? {};
           cards = game.messages.size;
-          if ( shot ) {
+          if ( shot && isComputer(await fromUuid(shot.shooter)) ) seen.computer += shot.shots.length;
+          else if ( shot ) {
             seen.shots += shot.shots.length;
             seen.hits += shot.shots.filter(s => s.outcome !== "miss").length;
             const target = await fromUuid(shot.target);
@@ -89,7 +96,7 @@ test(`${FIGHTS} fights at the ranch run to the end without errors`, async () => 
             }
             if ( card.flags.ultra.shot.applied?.down ) seen.falls++;
           }
-          if ( blast ) { seen.blasts++; await game.ultra.runAsGM("applyBlast", { message: card.id }); }
+          if ( blast && !isComputer(await fromUuid(blast.shooter)) ) { seen.blasts++; await game.ultra.runAsGM("applyBlast", { message: card.id }); }
           if ( reaction ) {
             seen.reactions++;
             const shooter = await fromUuid(reaction.shooter);
@@ -108,6 +115,14 @@ test(`${FIGHTS} fights at the ranch run to the end without errors`, async () => 
 
       while ( !over() && combat.round <= ROUNDS ) {
         const { token, actor } = combat.combatant;
+        if ( isComputer(token) ) {
+          let acting = true;
+          game.ultra.ai.idle().then(() => { acting = false; });
+          // The people at the table answer their cards while the AI waits.
+          while ( acting ) { await settle(); await new Promise(resolve => { setTimeout(resolve, 0); }); }
+          if ( combat.combatant.token === token ) break;
+          continue;
+        }
         const { actions } = CONFIG.ULTRA;
         const foes = team(-token.disposition).filter(t => t.actor.canAct);
         for ( let k = 0; k < 6 && actor.canAct && actor.system.ap.value > 0 && !over(); k++ ) {
@@ -172,4 +187,42 @@ test(`${FIGHTS} fights at the ranch run to the end without errors`, async () => 
   assert.deepEqual([...env.missing], []);
   // The bots did get to every part of the rules
   for ( const [what, count] of Object.entries(seen) ) assert.ok(count > 0, `no ${what} in ${FIGHTS} fights`);
+});
+
+test(`${AI_FIGHTS} fights at the ranch are played by the AI alone`, async () => {
+  const real = Math.random;
+  const seen = { rounds: 0, shots: 0, freed: 0, heroes: 0, saved: 0 };
+  let scene;
+  let round = 0;
+  const watcher = Hooks.on("ultra.startTurn", combat => { check(scene, `round ${round = combat.round}`); assert.ok(round <= 60, "the fight goes on for too long"); });
+  await game.settings.set("ultra", "autoApply", true);
+  try {
+    for ( let n = 1; n <= AI_FIGHTS; n++ ) {
+      const random = Math.random = seeded((n + Number(process.env.SEED ?? 0)) * 7919);
+      const world = await ranch();
+      ({ scene } = world);
+      const { ann } = world;
+      await game.ultra.ai.setComputer(scene.tokens.map(t => t.actor), true);
+      env.warnings.length = 0;
+      await fight(scene, [...scene.tokens].map(token => ({ token, actor: token.actor })).sort(() => random() - 0.5));
+      await game.ultra.ai.idle();
+      const up = d => scene.tokens.some(t => t.disposition === d && t !== ann.token && t.actor.canAct);
+      const saved = env.warnings.some(w => w.includes("Цель сцены выполнена"));
+      assert.ok(saved || !up(1) || !up(-1), `fight ${n} stopped too early: ${env.warnings.join("; ")}`);
+      seen.rounds += round;
+      seen.shots += [...game.messages].reduce((all, m) => all + (m.flags?.ultra?.shot?.shots.length ?? 0), 0);
+      seen.freed += ann.actor.getFlag("ultra-western", "freed") ? 1 : 0;
+      seen.saved += saved ? 1 : 0;
+      seen.heroes += saved || up(1) ? 1 : 0;
+      game.messages.clear();
+    }
+  }
+  finally {
+    Math.random = real;
+    Hooks.off("ultra.startTurn", watcher);
+    await game.settings.set("ultra", "autoApply", false);
+  }
+  if ( process.env.AI_FIGHTS ) console.log(seen);
+  assert.ok(seen.freed > 0, "somebody has untied Ann");
+  assert.deepEqual([...env.missing], []);
 });

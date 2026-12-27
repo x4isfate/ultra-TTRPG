@@ -21,6 +21,7 @@
     <span class="u-ap-pips">
       {{#each ap.pips}}<button type="button" class="u-ap-pip {{#if on}}on{{/if}} {{#if extra}}extra{{/if}}" data-action="setAp" data-value="{{n}}" aria-label="{{n}}" {{#unless ../editable}}disabled{{/unless}}></button>{{/each}}
     </span>
+    {{#if ai.shown}}<button type="button" class="u-ai-switch {{#if ai.on}}on{{/if}}" data-action="toggleAi" aria-pressed="{{#if ai.on}}true{{else}}false{{/if}}" data-tooltip="{{localize 'ULTRA.Ai.hint'}}"><i class="fa-solid fa-robot"></i> {{localize 'ULTRA.Ai.switch'}}</button>{{/if}}
   </div>
   <ul class="u-stats">
     {{#each stats}}<li data-tooltip="{{hint}}"><b>{{value}}</b><span>{{label}}</span>{{#if sub}}<small>{{sub}}</small>{{/if}}</li>{{/each}}

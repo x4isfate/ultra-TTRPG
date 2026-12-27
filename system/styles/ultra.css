@@ -1,7 +1,7 @@
 /* Ultra for Foundry VTT.
  * Loaded after the Vitruvium core styles: recolours their variables and adds combat parts. */
 
-:is(.vitruvium, .vitruvium-card, .ultra-hud) {
+:is(.vitruvium, .vitruvium-card, .ultra-hud, #ultra-roll) {
   --u-accent: #ca0147;
   --u-accent-ink: #ff7aa2;
   --u-health-1: #2f9fe0;
@@ -264,6 +264,52 @@ button.u-round:not(:disabled) { cursor: pointer; }
 #ultra-hud .u-hud-btn.item img { width: 24px; height: 24px; border: none; }
 #ultra-hud .u-hud-btn.item small { font-size: 12px; }
 .u-hud-target { flex: 1 1 100%; margin: 0; font-size: 13px; color: var(--v-ink-2); }
+
+/* ------------------------------------------------------------------ */
+/*  The roll over the map                                              */
+/* ------------------------------------------------------------------ */
+
+#ultra-roll {
+  position: fixed; left: 50%; top: 72px; z-index: calc(var(--z-index-ui, 60) - 1);
+  width: min(440px, calc(100vw - 28px)); padding: 12px 18px 12px;
+  font-family: var(--v-font); color: var(--v-ink); pointer-events: none;
+  background: rgba(13, 13, 14, 0.94); border: 1px solid var(--v-line-2); border-radius: var(--v-radius);
+  opacity: 0; transform: translate(-50%, -10px); transition: opacity 0.25s ease, transform 0.25s ease;
+}
+#ultra-roll.on { opacity: 1; transform: translate(-50%, 0); }
+.u-roll-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.u-roll-head span { min-width: 0; font-size: 14px; font-weight: 600; }
+.u-roll-head small { display: block; font-size: 12px; font-weight: 400; color: var(--v-muted); }
+.u-roll-head b { font-size: 32px; font-weight: 300; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.u-roll-strip { position: relative; margin-top: 26px; }
+#ultra-roll .u-zones { height: 20px; margin: 0; border-radius: 6px; }
+.u-roll-mark {
+  position: absolute; left: 0; top: -4px; width: 2px; height: 28px; margin-left: -1px;
+  background: #fff; box-shadow: 0 0 0 1px #000;
+}
+.u-roll-mark.settled { transition: left 0.7s cubic-bezier(0.2, 0.9, 0.25, 1); }
+.u-roll-mark b { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); font-size: 13px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+#ultra-roll .u-roll-verdict { margin: 10px 0 0; min-height: 18px; font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--v-muted); }
+#ultra-roll .u-roll-verdict:is(.hit, .graze) { color: var(--v-ink); }
+#ultra-roll .u-roll-verdict.crit { color: var(--u-crit); }
+@media (prefers-reduced-motion: reduce) { #ultra-roll, .u-roll-mark.settled { transition: none; } }
+
+/* The card keeps the result to itself until the marker stops */
+.ultra-rolling .ultra-card :is(.uc-mark, .uc-shots, .uc-total, .uc-tools, .uc-lines) { visibility: hidden; }
+
+/* ------------------------------------------------------------------ */
+/*  The switch of a computer fighter                                   */
+/* ------------------------------------------------------------------ */
+
+.vitruvium .u-ai-switch {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: auto; min-height: 28px; height: 28px; padding: 0 10px;
+  font-size: 12px; color: var(--v-muted); background: transparent; border: 1px solid var(--v-line-2); border-radius: 99px; cursor: pointer;
+}
+.vitruvium .u-ai-switch:hover { border-color: var(--u-accent-ink); }
+.vitruvium .u-ai-switch.on { color: #fff; background: var(--u-accent); border-color: var(--u-accent); }
+#ultra-hud .u-hud-btn.ai { color: var(--v-muted); }
+#ultra-hud .u-hud-btn.ai.active { color: #fff; }
+.combatant-control.ultra-ai.active { color: var(--color-warm-1, #ff7aa2); opacity: 1; }
 
 /* The tile HUD: four cover marks */
 #tile-hud .ultra-cover-mark.active { color: var(--color-warm-1, #ff7aa2); border-color: var(--color-warm-1, #ff7aa2); }
