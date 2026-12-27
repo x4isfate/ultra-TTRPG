@@ -93,5 +93,12 @@ const withCombat = Base => class extends Base {
   }
 };
 
-export class UltraCharacterModel extends withCombat(CharacterModel) {}
+export class UltraCharacterModel extends withCombat(CharacterModel) {
+  /** Weapons, armor and consumables are property too. */
+  get budget() {
+    const budget = super.budget;
+    budget.property += this.parent.items.filter(i => ["weapon", "armor", "gear"].includes(i.type)).length;
+    return budget;
+  }
+}
 export class UltraNpcModel extends withCombat(NpcModel) {}

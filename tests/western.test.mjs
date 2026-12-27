@@ -1,32 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { createIn } from "./fake/foundry.mjs";
+import { createIn, env } from "./fake/foundry.mjs";
+import { adventure, map, packs, place, ranch } from "./fake/ranch.mjs";
+import { fight } from "./fake/world.mjs";
+import { elevationOf, markedCover, tokenDistance } from "../system/module/combat/scene.mjs";
 
-/** The Western module on the fake Foundry: its hooks have to be registered before the system starts. */
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-await import("../modules/ultra-western/module/western.mjs");
-const { env, fight, newScene } = await import("./fake/world.mjs");
-Object.assign(env.lang, JSON.parse(readFileSync(path.join(root, "modules/ultra-western/lang/ru.json"), "utf8")));
-const { packSources } = await import("../tools/lib/packs.mjs");
-const map = await import("../modules/ultra-western/content/ranch-map.mjs");
-const { elevationOf, markedCover, tokenDistance } = await import("../system/module/combat/scene.mjs");
-
-const { adventures: [adventure], items } = packSources(root)["ultra-western"];
-
-/** Import the adventure the way Foundry does: the same documents with the same ids. */
-async function ranch() {
-  await newScene();
-  for ( const data of adventure.actors ) game.actors.set(data._id, await createIn("Actor", structuredClone(data), null));
-  const scene = await createIn("Scene", structuredClone(adventure.scenes[0]), null);
-  game.scenes.set(scene.id, scene);
-  canvas.scene = scene;
-  const by = name => { const token = scene.tokens.find(t => t.name === name); return { token, actor: token.actor }; };
-  return { scene, by, coul: by("Шериф Коул"), may: by("Помощница Мэй"), ann: by("Энн Мэйсон"), sam: by("Бандит Сэм"), hank: by("Громила Хэнк") };
-}
-const place = async ({ token }, c, r) => { const { x, y } = map.centre(c, r); await token.update({ x: x - 50, y: y - (map.HEX_HEIGHT / 2) }); };
+/** Content of the Western module: the fighters, the scene and the module's own rules. */
 
 /** What the schema dropped or changed compared to the source. */
 function differences(source, model, at = "") {
@@ -60,7 +39,7 @@ test("nothing in the content is lost in the data models", async () => {
     assert.deepEqual(differences(data.system, actor._source.system), [], data.name);
     for ( const item of data.items ) assert.deepEqual(differences(item.system, actor.items.get(item._id)._source.system), [], `${data.name}: ${item.name}`);
   }
-  for ( const data of items.filter(i => i._key.startsWith("!items!")) ) {
+  for ( const data of packs.items.filter(i => i._key.startsWith("!items!")) ) {
     const item = await createIn("Item", structuredClone(data), null);
     assert.deepEqual(differences(data.system, item._source.system), [], data.name);
   }

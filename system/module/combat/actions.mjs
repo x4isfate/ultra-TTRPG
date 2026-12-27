@@ -136,13 +136,14 @@ defineOperation("suppressFired", async ({ target, missed }) => {
 export async function stabilize(actor) {
   if ( !ready(actor) ) return null;
   const target = await pickNeighbour(actor, a => a.system.condition === "dying", { self: false, empty: "nobodyDying" });
+  if ( target && !target.actor.canStandUp ) return warn("allBurnt", { name: target.name });
   if ( !target || !await spend(actor, ULTRA.rules.apCost.stabilize) ) return null;
   return runAsGM("stabilize", { target: target.uuid, by: actor.uuid });
 }
 
 defineOperation("stabilize", async ({ target, by }) => {
   const token = await fromUuid(target);
-  if ( token?.actor?.system.condition !== "dying" ) return;
+  if ( !token?.actor?.canStandUp ) return;
   const roll = await new Roll("1d6 * 10 + 1d6").evaluate();
   const injury = await token.actor.stabilize(roll.total);
   const lines = [line(token, injury.dead ? t("Card.heartText") : t("Card.stabilizeText", { hp: token.actor.system.health.value }))];
@@ -162,14 +163,17 @@ export async function extinguish(actor) {
 
 defineOperation("removeStatus", async ({ target, status }) => (await fromUuid(target))?.actor?.removeStatus(status));
 
-/** Syringe and bandage: on yourself or a neighbour on their feet. */
+/**
+ * Syringe and bandage: on yourself or a neighbour on their feet. A syringe also works on a fallen
+ * fighter whose cells are all burnt, otherwise nobody could bring them round.
+ */
 export async function treat(actor, itemId) {
   const item = actor.items.get(itemId);
   const kind = item?.system.kind;
   if ( !item || (item.system.config.action !== "treat") || !ready(actor) ) return null;
   if ( item.system.quantity < 1 ) return warn("noItem", { name: item.name });
   const fits = {
-    syringe: a => a.canAct && a.system.health.cells.some(c => c.burnt),
+    syringe: a => a.system.health.cells.some(c => c.burnt) && (a.canAct || ((a.system.condition === "dying") && !a.canStandUp)),
     bandage: a => a.canAct && ((a.system.health.value < a.system.health.max) || a.statuses.has("bleeding"))
   }[kind];
   const target = await pickNeighbour(actor, fits, { empty: kind === "syringe" ? "nothingBurnt" : "nothingToBandage" });

@@ -468,6 +468,7 @@
       "outOfRange": "The target is past the limit: {n} hexes.",
       "fullAmmo": "{name}: the magazine is full.",
       "nobodyDying": "Nobody is dying nearby.",
+      "allBurnt": "{name}: every cell is burnt. Use a syringe first.",
       "nobodyBurning": "Nobody is burning nearby.",
       "nothingBurnt": "Nobody nearby has burnt cells.",
       "nothingToBandage": "Nobody nearby needs a bandage.",

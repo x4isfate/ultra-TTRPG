@@ -265,6 +265,11 @@ export class UltraActor extends VitruviumActor {
     }
   }
 
+  /** Is there a cell left to stand up with? With every cell burnt a syringe has to come first. */
+  get canStandUp() {
+    return (this.system.condition === "dying") && (this.system.health.max > 0);
+  }
+
   /** An ally brings the fighter round: one full cell and an injury from the table. */
   async stabilize(roll) {
     const next = standUp(this.system.healthState);
