@@ -1,0 +1,28 @@
+<section class="u-mechanics">
+  <h3 class="v-eyebrow">{{localize 'ULTRA.Ability.title'}}</h3>
+  <p class="v-hint">{{localize 'ULTRA.Ability.hint'}}</p>
+  {{#if system.abilities.length}}
+  <table>
+    <thead>
+      <tr>
+        <th>{{localize 'VITRUVIUM.Sheet.abilityName'}}</th>
+        <th>{{localize 'ULTRA.Ability.ap'}}</th>
+        <th>{{localize 'ULTRA.Ability.chance'}}</th>
+        <th>{{localize 'ULTRA.Ability.advantage'}}</th>
+        <th>{{localize 'ULTRA.Ability.cooldown'}}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each system.abilities}}
+      <tr>
+        <td>{{#if name}}{{name}}{{else}}—{{/if}}</td>
+        <td><input type="number" min="0" step="1" name="system.abilities.{{@index}}.ap" value="{{ap}}" placeholder="—" {{#unless ../editable}}disabled{{/unless}}></td>
+        <td><input type="number" step="5" name="system.abilities.{{@index}}.chance" value="{{chance}}" placeholder="—" {{#unless ../editable}}disabled{{/unless}}></td>
+        <td><input type="checkbox" name="system.abilities.{{@index}}.advantage" {{checked advantage}} {{#unless ../editable}}disabled{{/unless}}></td>
+        <td><input type="number" min="0" step="1" name="system.abilities.{{@index}}.cooldown" value="{{cooldown}}" placeholder="—" {{#unless ../editable}}disabled{{/unless}}></td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+  {{/if}}
+</section>

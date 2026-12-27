@@ -1,0 +1,20 @@
+<div class="vitruvium-card ultra-card">
+  <header class="vc-head uc-head">
+    <img src="{{item.img}}" alt="">
+    <div>
+      <span class="vc-eyebrow">{{localize 'ULTRA.Action.throw'}}</span>
+      <h3>{{item.name}}</h3>
+      <p class="vc-sub">{{thrower}}, {{localize 'ULTRA.Unit.hexes' n=distance}}</p>
+    </div>
+  </header>
+  {{#if frag}}<p class="vc-bonus">{{localize 'ULTRA.Card.fragText' center=center ring=ring}}</p>
+  {{else}}<p class="vc-bonus">{{localize 'ULTRA.Card.molotovText' n=rounds}}</p>{{/if}}
+  <ul class="uc-lines">
+    {{#each victims}}
+    <li>{{#if img}}<img src="{{img}}" alt="">{{/if}}<span><b>{{name}}</b>{{#if raw}} {{raw}}{{/if}}</span></li>
+    {{else}}
+    <li><span>{{localize 'ULTRA.Card.nobodyNear'}}</span></li>
+    {{/each}}
+  </ul>
+  <div class="uc-tools" data-ultra-tools></div>
+</div>

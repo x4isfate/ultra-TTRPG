@@ -1,0 +1,11 @@
+<section class="tab v-pane {{tab.cssClass}}" data-group="primary" data-tab="states">
+  <div class="v-block">
+    {{> "systems/ultra/core/templates/actor/parts/item-list.hbs" title=(localize "VITRUVIUM.States.statuses") hint=(localize "VITRUVIUM.States.statusesHint") type="status" list=statuses editable=editable}}
+  </div>
+  <div class="v-block">
+    {{> "systems/ultra/core/templates/actor/parts/item-list.hbs" title=(localize "VITRUVIUM.States.levels") hint=(localize "VITRUVIUM.States.levelsHint") type="level" list=levelsList editable=editable}}
+  </div>
+  <div class="v-block">
+    {{> "systems/ultra/core/templates/actor/parts/item-list.hbs" title=(localize "VITRUVIUM.States.aspects") hint=(localize "VITRUVIUM.States.aspectsHint") type="aspect" list=aspects editable=editable}}
+  </div>
+</section>

@@ -1,0 +1,6 @@
+<nav class="v-tabs tabs" data-group="primary" data-seg="tabs" data-mode-pane="full">
+  <span class="v-seg-thumb" aria-hidden="true"></span>
+  {{#each tabs}}
+  <a class="v-tab {{cssClass}}" data-action="tab" data-group="{{group}}" data-tab="{{id}}">{{localize label}}</a>
+  {{/each}}
+</nav>

@@ -1,0 +1,484 @@
+{
+  "TYPES": {
+    "Item": {
+      "weapon": "Weapon",
+      "armor": "Armor",
+      "gear": "Consumable"
+    }
+  },
+  "VITRUVIUM": {
+    "System": {
+      "title": "Ultra"
+    },
+    "Item": {
+      "new": {
+        "weapon": "New weapon",
+        "armor": "New armor",
+        "gear": "New consumable"
+      }
+    },
+    "Welcome": {
+      "name": "Ultra",
+      "tagline": "Tactical combat on hexes. Checks and characters follow the Vitruvium rules.",
+      "step6": "<b>Combat.</b> Start a fight in the tracker, select your token, mark a target with T and press the crosshairs on the panel below. Mark cover and elevation in the shot window, the chance updates at once. The GM applies damage with a button in chat.",
+      "step7": "<b>Dice.</b> Checks use Vitruvium dice (<code>/r 3dv</code>), combat uses d100. The system rejects other dice."
+    }
+  },
+  "ULTRA": {
+    "Chat": {
+      "speaker": "Ultra"
+    },
+    "Sheet": {
+      "actor": "Ultra sheet",
+      "item": "Ultra item sheet"
+    },
+    "Pack": {
+      "rules": "Ultra: combat rules",
+      "folder": "Ultra"
+    },
+    "Tab": {
+      "combat": "Combat"
+    },
+    "Unit": {
+      "ap": "{n} AP",
+      "hexes": "distance {n}"
+    },
+    "Settings": {
+      "autoApply": "Apply damage at once",
+      "autoApplyHint": "Damage and fire are applied without the \"Apply\" button in chat. The same card can take them back.",
+      "trackMovement": "Charge AP for movement",
+      "trackMovementHint": "On its turn a fighter pays 1 AP for every run within its Speed. Ctrl+Z gives back both the position and the AP.",
+      "hud": "Fighter panel",
+      "hudHint": "Show Health, AP, the weapon and actions of the selected token at the bottom of the screen."
+    },
+    "Health": {
+      "title": "Health",
+      "amount": "How much Health to take or give back",
+      "damage": "Take Health past cover and armor",
+      "heal": "Give Health back"
+    },
+    "Cells": {
+      "title": "Health cells",
+      "hint": "Split Health ({total}) into cells of 50 and 25. They go from left to right, damage comes off the right side. Health becomes full.",
+      "save": "Save",
+      "reset": "Default",
+      "wrong": "Cells are either 50 or 25. Example: 50 50 25 25.",
+      "mismatch": "The cells hold {sum} Health, Physique gives {total}. The layout is saved."
+    },
+    "Ap": {
+      "title": "Action points"
+    },
+    "Stat": {
+      "aim": "Aim",
+      "aimHint": "5 for every level of Attention. The shooter adds a domain in the shot window: 5 more per level.",
+      "defense": "Defense",
+      "defenseHint": "5 for every level of Movement. Lowers the chance to hit this fighter.",
+      "speed": "Speed",
+      "speedHint": "Hexes the fighter runs for 1 AP: 4 + Movement.",
+      "initiative": "Initiative",
+      "initiativeHint": "Added to d100 when a fight starts: 5 for every level of Attention.",
+      "armor": "Armor",
+      "armorHint": "Damage taken off every hit while durability lasts."
+    },
+    "Combat": {
+      "weapons": "Weapons",
+      "armor": "Armor",
+      "gear": "Consumables",
+      "effects": "Condition",
+      "removeEffect": "Remove",
+      "tie": "Equal initiative: extra roll"
+    },
+    "Weapon": {
+      "damage": "Damage",
+      "damageHint": "Crit {crit}, a graze deals half",
+      "range": "Range",
+      "rangeHint": "Effective up to {n} hexes, limit {max}",
+      "effective": "Effective range",
+      "ammo": "Ammo",
+      "ammoMax": "Magazine",
+      "feature": "Feature",
+      "twoHanded": "Two-handed",
+      "equipped": "In hands",
+      "summary": "Range limit {max} hexes, crit damage {crit}."
+    },
+    "Armor": {
+      "absorb": "Absorbs",
+      "durability": "Durability",
+      "durabilityMax": "Full durability",
+      "equipped": "Worn",
+      "hint": "Armor takes damage off every hit and loses as much durability."
+    },
+    "Feature": {
+      "none": "None",
+      "brace": "Brace",
+      "braceHint": "If the fighter has not moved this turn: +10 to hit and +10 to crit. Does not work out of turn.",
+      "fan": "Fan fire",
+      "fanHint": "For 1 AP up to three shots in a row at one target, each at −20 to hit."
+    },
+    "Gear": {
+      "kind": "Kind",
+      "quantity": "Quantity",
+      "range": "Throwing range",
+      "center": "Damage in the centre",
+      "ring": "Damage next to it",
+      "frag": "Frag grenade",
+      "fragHint": "Thrown up to 8 hexes. 70 damage in the centre and 45 on adjacent hexes, allies too. Cover does not help, armor does.",
+      "molotov": "Molotov cocktail",
+      "molotovHint": "Thrown up to 8 hexes. Everyone within 1 hex starts burning, the fire stays for 2 rounds.",
+      "syringe": "Syringe",
+      "syringeHint": "Yourself or a neighbour: one burnt cell works again, but it is empty.",
+      "bandage": "Bandage",
+      "bandageHint": "Yourself or a neighbour: fills one cell and stops bleeding.",
+      "other": "Other",
+      "otherHint": "No combat mechanics."
+    },
+    "Ability": {
+      "title": "Abilities in combat",
+      "hint": "All fields are optional. An ability without them works by the GM's word, as in Vitruvium.",
+      "ap": "Cost, AP",
+      "chance": "To hit",
+      "advantage": "Advantage",
+      "cooldown": "Cooldown, rounds"
+    },
+    "Cover": {
+      "none": "No cover",
+      "noneHint": "The target is in the open or flanked: +15 to crit.",
+      "light": "Light",
+      "lightHint": "Fence, bush, barrel. Absorbs 20 damage, durability 40.",
+      "half": "Half",
+      "halfHint": "Crate, wagon, trough. Absorbs 30 damage, durability 90.",
+      "full": "Full",
+      "fullHint": "Rock, corner of a house. Absorbs 50 damage, durability 160."
+    },
+    "Status": {
+      "dying": "Dying",
+      "dyingHint": "The level drops by 1 at the start of a round, at zero the fighter dies. A neighbour brings them round for 1 AP.",
+      "suppressed": "Suppressed",
+      "suppressedHint": "Hindrance on shots until the end of its next turn. Running may draw a shot.",
+      "overwatch": "Overwatch",
+      "overwatchHint": "Shoots with Hindrance at the first enemy who runs in sight.",
+      "burning": "Burning",
+      "burningHint": "The rightmost cell burns at the start of a round. Putting it out: 1 AP.",
+      "stunned": "Stunned",
+      "stunnedHint": "Only 1 AP next turn.",
+      "bleeding": "Bleeding",
+      "bleedingHint": "Loses Health at the start of a round until bandaged.",
+      "injury": "Injury",
+      "injuryHint": "Lasts until the end of the fight, heals after it.",
+      "cover": "In cover",
+      "coverHint": "The fighter crouches: −10 to be hit. The shooter marks the cover tier.",
+      "prone": "Prone",
+      "proneHint": "−20 to be hit from far, +10 from close. Standing up: 1 AP.",
+      "dead": "Dead"
+    },
+    "Injury": {
+      "lethal": "Lethal",
+      "heal": "Healing",
+      "winded": {
+        "name": "Winded",
+        "fight": "Stunned: 1 AP next turn.",
+        "heal": "at once"
+      },
+      "ankle": {
+        "name": "Twisted ankle",
+        "fight": "Speed −2.",
+        "heal": "D6 days"
+      },
+      "concussion": {
+        "name": "Concussion",
+        "fight": "Stunned, Aim −10.",
+        "heal": "D6 days"
+      },
+      "fingers": {
+        "name": "Broken fingers",
+        "fight": "Reloading costs 2 AP.",
+        "heal": "2D6 days"
+      },
+      "shoulder": {
+        "name": "Dislocated shoulder",
+        "fight": "Hindrance on shots from two-handed weapons.",
+        "heal": "D6 days"
+      },
+      "ribs": {
+        "name": "Broken ribs",
+        "fight": "Defense −5, Speed −1.",
+        "heal": "2D6 days"
+      },
+      "arm": {
+        "name": "Broken arm",
+        "fight": "Hindrance on all shots.",
+        "heal": "3D6 days"
+      },
+      "eye": {
+        "name": "Gouged eye",
+        "fight": "Aim −15.",
+        "heal": "3D6 days, leaves a scar"
+      },
+      "leg": {
+        "name": "Broken leg",
+        "fight": "Half Speed, no dash.",
+        "heal": "3D6 days"
+      },
+      "lung": {
+        "name": "Punctured lung",
+        "fight": "Defense −10, no dash.",
+        "lethal": "needs a doctor within D6 days",
+        "heal": "2D6 days"
+      },
+      "knee": {
+        "name": "Shattered knee",
+        "fight": "Half Speed, no dash.",
+        "lethal": "needs a doctor within D6 hours",
+        "heal": "4D6 days"
+      },
+      "bleeding": {
+        "name": "Bleeding",
+        "fight": "−10 Health at the start of a round until bandaged.",
+        "lethal": "needs a doctor within D6 hours",
+        "heal": "D6 days"
+      },
+      "internal": {
+        "name": "Internal bleeding",
+        "fight": "Every hit deals 10 more damage.",
+        "lethal": "needs a doctor within D6 hours",
+        "heal": "2D6 days"
+      },
+      "artery": {
+        "name": "Severed artery",
+        "fight": "The next hit drops the fighter again, dying at level 1.",
+        "lethal": "needs a doctor within D6 minutes",
+        "heal": "D6 days"
+      },
+      "elbow": {
+        "name": "Shattered elbow",
+        "fight": "Hindrance on all shots.",
+        "lethal": "needs a doctor within D6 days",
+        "heal": "4D6 days"
+      },
+      "aorta": {
+        "name": "Damaged aorta",
+        "fight": "−25 Health at the start of a round until bandaged.",
+        "lethal": "needs a doctor within D6 minutes",
+        "heal": "2D6 days"
+      },
+      "heart": {
+        "name": "Pierced heart",
+        "fight": "The fighter dies.",
+        "lethal": "instant death",
+        "heal": "none"
+      }
+    },
+    "Action": {
+      "shoot": "Shoot",
+      "reload": "Reload",
+      "overwatch": "Overwatch: 1 AP and the turn ends",
+      "suppress": "Suppress the target: 1 AP and 2 rounds of ammo",
+      "throw": "Throw",
+      "use": "Use",
+      "stabilize": "Bring round",
+      "extinguish": "Put out",
+      "cover": "In cover",
+      "prone": "Prone",
+      "inspire": "Inspiration: +1 AP",
+      "interact": "Other action"
+    },
+    "Outcome": {
+      "crit": "Crit",
+      "hit": "Body",
+      "body": "Body",
+      "graze": "Graze",
+      "miss": "Miss"
+    },
+    "Shot": {
+      "title": "Shot: {name}",
+      "shoot": "Shoot, {n} AP",
+      "mode": "{name} ×{n} ({chance})",
+      "overwatch": "Overwatch",
+      "suppressed": "Suppression response",
+      "cover": "Target's cover",
+      "markedCover": "marked on the scene",
+      "crouched": "The target crouches behind cover, −10",
+      "reactionHint": "The target is running: cover and posture do not count. A shot out of turn has Hindrance.",
+      "elevationTitle": "Elevation",
+      "elevation": {
+        "1": "Shooter is higher",
+        "0": "Level",
+        "-1": "Shooter is lower"
+      },
+      "domain": "Domain for Aim",
+      "noDomain": "No domain",
+      "withDomain": "{name}, {n}",
+      "distance": "Distance, hexes",
+      "ability": "Ability",
+      "waiting": "{n} more rounds",
+      "attribute": "An Attribute helps",
+      "attributeHint": "A fitting Attribute gives Advantage if the GM agrees.",
+      "manualTitle": "GM's call",
+      "manual": {
+        "2": "Advantage ×2",
+        "1": "Advantage",
+        "0": "None",
+        "-1": "Hindrance",
+        "-2": "Hindrance ×2"
+      },
+      "inspiration": "Spend Inspiration for Advantage ({n} left)",
+      "critChance": "Crit {n}%",
+      "flank": "flank",
+      "damageLine": "Damage {graze} / {body} / {crit}",
+      "impossible": "The target is past the limit: this weapon can not reach it.",
+      "band": {
+        "close": "Close",
+        "normal": "Normal range",
+        "far": "Far",
+        "out": "Out of range"
+      },
+      "part": {
+        "base": "Base",
+        "aim": "Aim",
+        "defense": "Target's Defense",
+        "close": "Close",
+        "far": "Far",
+        "feature": "Weapon",
+        "advantage": "Advantage",
+        "hindrance": "Hindrance",
+        "crouch": "Target crouches",
+        "proneFar": "Prone target, far",
+        "proneClose": "Prone target, close",
+        "bonus": "Ability"
+      },
+      "reason": {
+        "higher": "shooter is higher",
+        "lower": "shooter is lower",
+        "reaction": "out of turn",
+        "suppressed": "suppressed",
+        "injury": "injury",
+        "twoHanded": "shoulder injury",
+        "inspiration": "Inspiration",
+        "attribute": "Attribute",
+        "gm": "GM's call"
+      },
+      "minusCover": "− {n} cover",
+      "minusArmor": "− {n} armor",
+      "coverHit": "cover −{n}",
+      "targetFalls": "the target falls",
+      "total": "Total damage: {n}",
+      "details": "How the chance is counted"
+    },
+    "Card": {
+      "apply": "Apply",
+      "undo": "Undo",
+      "applied": "Damage {n}, Health {hp}/{max}",
+      "fell": "The target falls: dying {n}",
+      "coverLeft": "{tier}: {n} durability left",
+      "coverBroken": "Cover broken: {from}, now {to}",
+      "fragText": "{center} damage in the centre, {ring} next to it. Cover does not help.",
+      "molotovText": "Everyone in the radius starts burning, the fire lasts {n} rounds.",
+      "nobodyNear": "Nobody in the radius",
+      "nobodyHurt": "Nobody got hurt",
+      "lit": "{name} is burning",
+      "blastDamage": "{name}: damage {n}, Health {hp}",
+      "ignite": "Fire",
+      "igniteText": "runs through the fire and starts burning",
+      "reaction": {
+        "text": "{weapon}, distance {n}, with Hindrance",
+        "shoot": "Shoot",
+        "skip": "Hold fire",
+        "fired": "Shot taken",
+        "skipped": "No shot"
+      },
+      "reload": "Reload",
+      "overwatch": "Overwatch",
+      "overwatchText": "watches up to {n} hexes, the turn is over",
+      "suppress": "Suppression",
+      "suppressText": "Hindrance on shots until the end of its next turn",
+      "stabilize": "Bring round",
+      "stabilizeText": "gets up, Health {hp}",
+      "heartText": "dies",
+      "extinguish": "Put out",
+      "extinguishText": "is not burning any more",
+      "syringe": "Syringe",
+      "syringeText": "a burnt cell works again, Health {hp}/{max}",
+      "bandage": "Bandage",
+      "bandageText": "Health {hp}/{max}",
+      "inspire": "Inspiration",
+      "inspireText": "+1 AP, now {ap}. Inspiration left: {n}",
+      "interact": "Action",
+      "interactText": "spends 1 AP on another action"
+    },
+    "Tick": {
+      "title": "Round {n}",
+      "burn": "burns: a cell is gone, Health {hp}",
+      "bleed": "bleeds: −{n}, Health {hp}",
+      "down": "falls unconscious",
+      "dying": "is dying, rounds left: {n}",
+      "dead": "dies",
+      "stunnedTitle": "Stunned",
+      "stunned": "only {n} AP this turn"
+    },
+    "Fire": {
+      "region": "Fire",
+      "out": "The fire on the ground is out"
+    },
+    "Pick": {
+      "title": "Who needs help?",
+      "hint": "Several fighters nearby fit."
+    },
+    "Confirm": {
+      "title": "Do it anyway?",
+      "notTurn": "It is not {name}'s turn.",
+      "noAp": "This costs {cost} AP, {ap} left."
+    },
+    "Hud": {
+      "openSheet": "Open the sheet",
+      "swap": "Another weapon",
+      "steps": "Run",
+      "stepsHint": "Hexes left in the current run",
+      "endTurn": "End turn",
+      "target": "{name}: distance {n}, {cover}, body damage {damage}",
+      "tooFar": "{name}: distance {n}, out of reach"
+    },
+    "TileHud": {
+      "mark": "Cover: {tier}"
+    },
+    "Import": {
+      "open": "Ultra web sheet",
+      "title": "Character from the Ultra web sheet",
+      "hint": "Press \"Copy JSON\" in the web sheet and paste it here. The portrait is not carried over.",
+      "button": "Create a character",
+      "unnamed": "Unnamed",
+      "story": "Story",
+      "traits": "Traits",
+      "failed": "This does not look like JSON from the Ultra sheet."
+    },
+    "Dice": {
+      "forbidden": "Ultra rolls only Vitruvium dice (d6) and d100. Unexpected die: {die}."
+    },
+    "Notify": {
+      "noGM": "A GM has to be online: they apply damage and statuses.",
+      "dead": "{name}: this fighter is dead.",
+      "dying": "{name}: this fighter is dying and can not act.",
+      "noTarget": "Mark a target first: point at a token and press T.",
+      "badTarget": "{name}: this target has no Health.",
+      "selfTarget": "A fighter can not shoot themselves.",
+      "targetGone": "The target is no longer on the scene.",
+      "noToken": "{name}: no token on the scene.",
+      "noWeapon": "{name}: no weapon in hands.",
+      "noAmmo": "{name}: the magazine is empty.",
+      "noAmmoSuppress": "{name}: suppression needs rounds of ammo: {n}.",
+      "outOfRange": "The target is past the limit: {n} hexes.",
+      "fullAmmo": "{name}: the magazine is full.",
+      "nobodyDying": "Nobody is dying nearby.",
+      "nobodyBurning": "Nobody is burning nearby.",
+      "nothingBurnt": "Nobody nearby has burnt cells.",
+      "nothingToBandage": "Nobody nearby needs a bandage.",
+      "noItem": "{name}: none left.",
+      "onlyInCombat": "Inspiration gives AP only in a fight.",
+      "noInspiration": "{name}: no Inspiration.",
+      "inspiredThisRound": "Inspiration gives only 1 AP per round.",
+      "moveNoAp": "{name}: this movement costs {n} AP, there was {ap}. Ctrl+Z takes it back.",
+      "noDash": "{name}: no dash with this injury.",
+      "pickHex": "Pick a hex up to {n} hexes away. Right click cancels.",
+      "tooFar": "Too far: {n}, the limit is {max}."
+    }
+  }
+}

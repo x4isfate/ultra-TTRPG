@@ -1,0 +1,28 @@
+<section class="u-vitals">
+  <div class="u-health">
+    <div class="u-health-head">
+      <span class="v-eyebrow">{{localize 'ULTRA.Health.title'}}</span>
+      <b class="u-health-value">{{health.value}}<small>/{{health.max}}</small></b>
+      {{#if (vitruviumEq health.condition "dying")}}<span class="u-flag">{{localize 'ULTRA.Status.dying'}} {{health.dying}}</span>{{/if}}
+      {{#if (vitruviumEq health.condition "dead")}}<span class="u-flag">{{localize 'ULTRA.Status.dead'}}</span>{{/if}}
+      {{#if editable}}
+      <span class="u-health-tools">
+        <input type="number" min="0" step="1" data-health-amount placeholder="0" aria-label="{{localize 'ULTRA.Health.amount'}}">
+        <button type="button" class="v-icon-btn" data-action="changeHealth" data-sign="-" data-tooltip="{{localize 'ULTRA.Health.damage'}}"><i class="fa-solid fa-heart-crack"></i></button>
+        <button type="button" class="v-icon-btn" data-action="changeHealth" data-sign="+" data-tooltip="{{localize 'ULTRA.Health.heal'}}"><i class="fa-solid fa-heart-circle-plus"></i></button>
+        <button type="button" class="v-icon-btn" data-action="editCells" data-tooltip="{{localize 'ULTRA.Cells.title'}}"><i class="fa-solid fa-table-cells-large"></i></button>
+      </span>
+      {{/if}}
+    </div>
+    {{> "systems/ultra/templates/parts/cells.hbs"}}
+  </div>
+  <div class="u-ap">
+    <span class="v-eyebrow">{{localize 'ULTRA.Ap.title'}}</span>
+    <span class="u-ap-pips">
+      {{#each ap.pips}}<button type="button" class="u-ap-pip {{#if on}}on{{/if}} {{#if extra}}extra{{/if}}" data-action="setAp" data-value="{{n}}" aria-label="{{n}}" {{#unless ../editable}}disabled{{/unless}}></button>{{/each}}
+    </span>
+  </div>
+  <ul class="u-stats">
+    {{#each stats}}<li data-tooltip="{{hint}}"><b>{{value}}</b><span>{{label}}</span>{{#if sub}}<small>{{sub}}</small>{{/if}}</li>{{/each}}
+  </ul>
+</section>

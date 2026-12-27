@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/node_modules/@fortawesome/fontawesome-free/css/all.min.css">
+<link rel="stylesheet" href="/systems/ultra/core/styles/vitruvium.css">
+<link rel="stylesheet" href="/systems/ultra/styles/ultra.css">
+<style>
+  /* The few Foundry styles the system relies on */
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #3a3a40; font: 14px/1.4 "Signika", sans-serif; color: #fff; --hotbar-size: 60px; }
+  .window { position: absolute; display: flex; flex-direction: column; }
+  .window-header { flex: 0 0 36px; display: flex; align-items: center; padding: 0 12px; }
+  .window-content { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .dialog-content { padding: 0; }
+  .form-footer { display: flex; gap: 8px; margin-top: 12px; }
+  .form-footer button { flex: 1; height: 34px; cursor: pointer; }
+  button { cursor: pointer; }
+  p { margin: 6px 0; }
+  .chat-message { width: 300px; padding: 8px; margin-bottom: 8px; background: #222; }
+  #chat { position: absolute; }
+  input[type="number"], input[type="text"], select { height: 30px; padding: 0 8px; }
+</style>
+</head>
+<body class="vitruvium-theme-default">
+<script src="/node_modules/handlebars/dist/handlebars.min.js"></script>
+<script type="module" src="/tools/preview/page.mjs"></script>
+</body>
+</html>

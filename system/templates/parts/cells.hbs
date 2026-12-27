@@ -1,0 +1,5 @@
+<div class="u-cells" data-condition="{{health.condition}}" role="meter" aria-valuemin="0" aria-valuemax="{{health.max}}" aria-valuenow="{{health.value}}" aria-label="{{localize 'ULTRA.Health.title'}}">
+  {{#each health.cells}}
+  <span class="u-cell {{state}}" style="flex-grow:{{size}}" data-tooltip="{{value}}/{{size}}"><span class="u-cell-fill" style="width:{{fill}}%"></span></span>
+  {{/each}}
+</div>

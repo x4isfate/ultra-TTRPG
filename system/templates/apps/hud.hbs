@@ -1,0 +1,39 @@
+<div class="u-hud-body" data-condition="{{health.condition}}">
+  <button type="button" class="u-hud-portrait" data-action="openSheet" data-tooltip="{{localize 'ULTRA.Hud.openSheet'}}"><img src="{{img}}" alt=""></button>
+  <div class="u-hud-main">
+    <div class="u-hud-row">
+      <b class="u-hud-name">{{name}}</b>
+      <span class="u-ap-pips" data-tooltip="{{localize 'ULTRA.Ap.title'}} {{ap.value}}/{{ap.max}}">{{#each ap.pips}}<span class="u-ap-pip {{#if on}}on{{/if}} {{#if extra}}extra{{/if}}"></span>{{/each}}</span>
+      <span class="u-hud-steps" data-tooltip="{{localize 'ULTRA.Hud.stepsHint'}}"><i class="fa-solid fa-person-running"></i> {{steps}}</span>
+      <b class="u-hud-hp">{{health.value}}<small>/{{health.max}}</small></b>
+    </div>
+    {{> "systems/ultra/templates/parts/cells.hbs"}}
+    <div class="u-hud-row u-hud-effects">{{#each effects}}<img src="{{img}}" alt="{{name}}" data-tooltip="{{name}}{{#if text}}. {{text}}{{/if}}">{{/each}}</div>
+  </div>
+
+  {{#if weapon}}
+  <div class="u-hud-weapon" data-item-id="{{weapon.id}}">
+    {{#if several}}<button type="button" class="u-hud-swap" data-action="swapWeapon" data-tooltip="{{localize 'ULTRA.Hud.swap'}}"><i class="fa-solid fa-right-left"></i></button>{{/if}}
+    <img src="{{weapon.img}}" alt="">
+    <span><b>{{weapon.name}}</b><small>{{weapon.damage}} · {{weapon.effective}}/{{weapon.limit}}</small>
+    <span class="u-rounds">{{#each weapon.rounds}}<span class="u-round {{#if on}}on{{/if}}"></span>{{/each}}</span></span>
+  </div>
+  {{/if}}
+
+  <div class="u-hud-buttons">
+    {{#if weapon}}
+    <button type="button" class="u-hud-btn main" data-action="command" data-command="shoot" data-item-id="{{weapon.id}}" data-tooltip="{{localize 'ULTRA.Action.shoot'}}"><i class="fa-solid fa-crosshairs"></i><small data-aim>{{aim}}</small></button>
+    <button type="button" class="u-hud-btn {{#if weapon.ammo.empty}}hot{{/if}}" data-action="command" data-command="reload" data-item-id="{{weapon.id}}" data-tooltip="{{localize 'ULTRA.Action.reload'}}"><i class="fa-solid fa-rotate"></i></button>
+    <button type="button" class="u-hud-btn" data-action="command" data-command="overwatch" data-item-id="{{weapon.id}}" data-tooltip="{{localize 'ULTRA.Action.overwatch'}}"><i class="fa-solid fa-eye"></i></button>
+    <button type="button" class="u-hud-btn" data-action="command" data-command="suppress" data-item-id="{{weapon.id}}" data-tooltip="{{localize 'ULTRA.Action.suppress'}}"><i class="fa-solid fa-angles-down"></i></button>
+    {{/if}}
+    {{#each gear}}
+    <button type="button" class="u-hud-btn item" data-action="command" data-command="use" data-item-id="{{id}}" data-tooltip="{{name}}"><img src="{{img}}" alt=""><small>{{quantity}}</small></button>
+    {{/each}}
+    {{#each actions}}
+    <button type="button" class="u-hud-btn {{#if active}}active{{/if}}" data-action="command" data-command="action" data-action-id="{{id}}" data-tooltip="{{label}}{{#if showCost}} · {{localize 'ULTRA.Unit.ap' n=cost}}{{/if}}"><i class="{{icon}}"></i></button>
+    {{/each}}
+    {{#if myTurn}}<button type="button" class="u-hud-btn end" data-action="endTurn"><i class="fa-solid fa-forward-step"></i> {{localize 'ULTRA.Hud.endTurn'}}</button>{{/if}}
+  </div>
+  {{#if target}}<p class="u-hud-target">{{target}}</p>{{/if}}
+</div>

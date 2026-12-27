@@ -1,0 +1,63 @@
+<div class="v-item-sheet">
+  <header class="v-header v-item-header">
+    <div class="v-portrait small" {{#if editable}}data-action="editImage"{{/if}}><img src="{{item.img}}" alt=""></div>
+    <div class="v-head-main">
+      <span class="v-eyebrow">{{typeLabel}}</span>
+      {{#if editable}}
+      <input class="v-name" type="text" name="name" value="{{item.name}}">
+      {{else}}
+      <h1 class="v-name">{{item.name}}</h1>
+      {{/if}}
+    </div>
+  </header>
+
+  <div class="v-item-body">
+    <fieldset class="u-fields" {{#unless editable}}disabled{{/unless}}>
+      {{#if isWeapon}}
+      <label>{{localize 'ULTRA.Weapon.damage'}} <input type="number" min="0" step="5" name="system.damage" value="{{system.damage}}"></label>
+      <label>{{localize 'ULTRA.Weapon.effective'}} <input type="number" min="1" step="1" name="system.effective" value="{{system.effective}}"></label>
+      <label>{{localize 'ULTRA.Weapon.ammo'}} <input type="number" min="0" step="1" name="system.ammo.value" value="{{system.ammo.value}}"></label>
+      <label>{{localize 'ULTRA.Weapon.ammoMax'}} <input type="number" min="1" step="1" name="system.ammo.max" value="{{system.ammo.max}}"></label>
+      <label class="wide">{{localize 'ULTRA.Weapon.feature'}}
+        <select name="system.feature">{{#each features}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+      </label>
+      {{#if featureHint}}<p class="v-hint wide">{{featureHint}}</p>{{/if}}
+      <label class="v-check"><input type="checkbox" name="system.twoHanded" {{checked system.twoHanded}}> {{localize 'ULTRA.Weapon.twoHanded'}}</label>
+      <label class="v-check"><input type="checkbox" name="system.equipped" {{checked system.equipped}}> {{localize 'ULTRA.Weapon.equipped'}}</label>
+      <p class="v-hint wide">{{localize 'ULTRA.Weapon.summary' max=system.limit crit=system.critDamage}}</p>
+      {{/if}}
+
+      {{#if isArmor}}
+      <label>{{localize 'ULTRA.Armor.absorb'}} <input type="number" min="0" step="5" name="system.absorb" value="{{system.absorb}}"></label>
+      <label>{{localize 'ULTRA.Armor.durability'}} <input type="number" min="0" step="5" name="system.durability.value" value="{{system.durability.value}}"></label>
+      <label>{{localize 'ULTRA.Armor.durabilityMax'}} <input type="number" min="1" step="5" name="system.durability.max" value="{{system.durability.max}}"></label>
+      <label class="v-check"><input type="checkbox" name="system.equipped" {{checked system.equipped}}> {{localize 'ULTRA.Armor.equipped'}}</label>
+      <p class="v-hint wide">{{localize 'ULTRA.Armor.hint'}}</p>
+      {{/if}}
+
+      {{#if isGear}}
+      <label class="wide">{{localize 'ULTRA.Gear.kind'}}
+        <select name="system.kind">{{#each kinds}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+      </label>
+      <p class="v-hint wide">{{kindHint}}</p>
+      <label>{{localize 'ULTRA.Gear.quantity'}} <input type="number" min="0" step="1" name="system.quantity" value="{{system.quantity}}"></label>
+      {{#if isGrenade}}
+      <label>{{localize 'ULTRA.Gear.range'}} <input type="number" min="1" step="1" name="system.range" value="{{system.range}}" placeholder="{{defaults.range}}"></label>
+      {{/if}}
+      {{#if isFrag}}
+      <label>{{localize 'ULTRA.Gear.center'}} <input type="number" min="0" step="5" name="system.center" value="{{system.center}}" placeholder="{{defaults.center}}"></label>
+      <label>{{localize 'ULTRA.Gear.ring'}} <input type="number" min="0" step="5" name="system.ring" value="{{system.ring}}" placeholder="{{defaults.ring}}"></label>
+      {{/if}}
+      {{/if}}
+    </fieldset>
+
+    <div class="v-block">
+      <h3 class="v-eyebrow">{{localize 'VITRUVIUM.Sheet.description'}}</h3>
+      {{#if editable}}
+      <prose-mirror name="system.description" value="{{source.description}}" toggled>{{{descriptionHTML}}}</prose-mirror>
+      {{else}}
+      <div class="v-rich">{{{descriptionHTML}}}</div>
+      {{/if}}
+    </div>
+  </div>
+</div>

@@ -1,0 +1,44 @@
+<header class="v-header">
+  <div class="v-portrait" {{#if editable}}data-action="editPortrait"{{/if}} title="{{localize 'VITRUVIUM.Sheet.portrait'}}">
+    <img src="{{actor.img}}" alt="{{actor.name}}">
+  </div>
+
+  <div class="v-head-main">
+    <div class="v-title-row">
+      {{#if editable}}
+      <input class="v-name" type="text" name="name" value="{{actor.name}}" placeholder="{{localize 'VITRUVIUM.Sheet.name'}}">
+      {{else}}
+      <h1 class="v-name">{{actor.name}}</h1>
+      {{/if}}
+      <div class="v-modes" data-seg="mode" role="group" aria-label="{{localize 'VITRUVIUM.Sheet.mode'}}">
+        <span class="v-seg-thumb" aria-hidden="true"></span>
+        <button type="button" class="{{#unless modeBrief}}active{{/unless}}" data-action="setMode" data-mode="full" aria-pressed="{{#if modeBrief}}false{{else}}true{{/if}}">
+          <i class="fa-solid fa-scroll"></i> {{localize 'VITRUVIUM.Sheet.full'}}
+        </button>
+        <button type="button" class="{{#if modeBrief}}active{{/if}}" data-action="setMode" data-mode="brief" aria-pressed="{{#if modeBrief}}true{{else}}false{{/if}}">
+          <i class="fa-solid fa-id-card"></i> {{localize 'VITRUVIUM.Sheet.stats'}}
+        </button>
+      </div>
+    </div>
+
+    {{#if isCharacter}}
+    <div class="v-meta-row">
+      {{#if editable}}
+      <input class="v-player" type="text" name="system.player" value="{{system.player}}" placeholder="{{localize 'VITRUVIUM.Sheet.player'}}">
+      {{else if system.player}}
+      <span class="v-player">{{system.player}}</span>
+      {{/if}}
+
+      <div class="v-field">
+        <span class="v-eyebrow">{{localize 'VITRUVIUM.Level.title'}}</span>
+        <div class="v-seg" data-seg="level" role="group">
+          <span class="v-seg-thumb" aria-hidden="true"></span>
+          {{#each levels}}
+          <button type="button" class="{{#if active}}active{{/if}}" data-action="setLevel" data-level="{{key}}" data-tooltip="{{label}}. {{hint}}" {{#unless ../editable}}disabled{{/unless}}>{{points}}</button>
+          {{/each}}
+        </div>
+      </div>
+    </div>
+    {{/if}}
+  </div>
+</header>

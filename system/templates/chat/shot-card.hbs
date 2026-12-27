@@ -1,0 +1,37 @@
+<div class="vitruvium-card ultra-card">
+  <header class="vc-head uc-head">
+    <img src="{{weapon.img}}" alt="">
+    <div>
+      <span class="vc-eyebrow">{{#if reaction}}{{reaction}}{{else}}{{localize 'ULTRA.Action.shoot'}}{{/if}}{{#if mode}} · {{mode}}{{/if}}</span>
+      <h3>{{shooter}} → {{target}}</h3>
+      <p class="vc-sub">{{weapon.name}}, {{localize 'ULTRA.Unit.hexes' n=distance}}, {{cover}}</p>
+    </div>
+    <b class="uc-chance">{{chance}}%</b>
+  </header>
+
+  <div class="uc-strip">
+    {{> "systems/ultra/templates/parts/zones.hbs"}}
+    {{#each shots}}<i class="uc-mark {{outcome}}" style="left:{{roll}}%"></i>{{/each}}
+  </div>
+
+  <ol class="uc-shots">
+    {{#each shots}}
+    <li class="{{outcome}}">
+      <b class="uc-roll">{{roll}}</b>
+      <span class="uc-outcome">{{label}}</span>
+      {{#if math}}<span class="uc-math">{{math}}</span>{{/if}}
+      {{#if damage}}<b class="uc-damage">{{damage}}</b>{{/if}}
+      {{#if coverText}}<span class="uc-note">{{coverText}}</span>{{/if}}
+      {{#if down}}<span class="uc-note uc-hot">{{localize 'ULTRA.Shot.targetFalls'}}</span>{{/if}}
+    </li>
+    {{/each}}
+  </ol>
+  {{#if several}}<p class="uc-total">{{localize 'ULTRA.Shot.total' n=total}}</p>{{/if}}
+
+  <details class="uc-details">
+    <summary>{{localize 'ULTRA.Shot.details'}}</summary>
+    <ul class="u-breakdown">{{#each rows}}<li><span>{{label}}</span><b>{{text}}</b></li>{{/each}}</ul>
+    <p>{{localize 'ULTRA.Weapon.ammo'}}: {{ammo.value}}/{{ammo.max}}</p>
+  </details>
+  <div class="uc-tools" data-ultra-tools></div>
+</div>

@@ -1,0 +1,8 @@
+<div class="vitruvium-card ultra-card">
+  <header class="vc-head uc-title"><h3>{{#if icon}}<i class="{{icon}}"></i> {{/if}}{{title}}</h3></header>
+  <ul class="uc-lines">
+    {{#each lines}}
+    <li>{{#if img}}<img src="{{img}}" alt="">{{/if}}<span>{{#if name}}<b>{{name}}</b> {{/if}}{{text}}</span></li>
+    {{/each}}
+  </ul>
+</div>

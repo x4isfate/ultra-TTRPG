@@ -1,0 +1,63 @@
+<div class="v-dialog u-shot">
+  <header class="u-shot-head">
+    <img src="{{shooter.img}}" alt=""><span><b>{{shooter.name}}</b><small>{{weapon.name}} · {{localize 'ULTRA.Weapon.ammo'}} {{weapon.ammo.value}}/{{weapon.ammo.max}}</small></span>
+    <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
+    <img src="{{target.img}}" alt=""><span><b>{{target.name}}</b>{{#if reaction}}<small class="u-hot">{{reaction}}</small>{{/if}}</span>
+  </header>
+
+  <div data-preview class="u-preview" aria-live="polite"></div>
+
+  {{#unless reaction}}
+  <fieldset class="u-choice u-covers">
+    <legend class="v-eyebrow">{{localize 'ULTRA.Shot.cover'}}{{#if marked}} · {{localize 'ULTRA.Shot.markedCover'}}{{/if}}</legend>
+    {{#each covers}}
+    <label data-tooltip="{{hint}}"><input type="radio" name="cover" value="{{id}}" {{checked checked}}><span><i class="{{icon}}"></i>{{label}}{{#if absorb}} <small>−{{absorb}}</small>{{/if}}</span></label>
+    {{/each}}
+  </fieldset>
+  <label class="v-check"><input type="checkbox" name="crouched" {{#unless (vitruviumEq scene.cover "none")}}checked{{/unless}}> {{localize 'ULTRA.Shot.crouched'}}</label>
+  {{else}}
+  <input type="hidden" name="cover" value="none">
+  <p class="v-hint">{{localize 'ULTRA.Shot.reactionHint'}}</p>
+  {{/unless}}
+
+  <fieldset class="u-choice">
+    <legend class="v-eyebrow">{{localize 'ULTRA.Shot.elevationTitle'}}</legend>
+    {{#each elevations}}
+    <label><input type="radio" name="elevation" value="{{value}}" {{checked checked}}><span>{{label}}</span></label>
+    {{/each}}
+  </fieldset>
+
+  <div class="u-grid">
+    <label>{{localize 'ULTRA.Shot.domain'}}
+      <select name="domain">
+        <option value="">{{localize 'ULTRA.Shot.noDomain'}}</option>
+        {{#each domains}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}} ({{level}})</option>{{/each}}
+      </select>
+    </label>
+    <label>{{localize 'ULTRA.Shot.distance'}}
+      <input type="number" name="distance" min="0" step="1" value="{{scene.distance}}">
+    </label>
+    {{#if abilities.length}}
+    <label>{{localize 'ULTRA.Shot.ability'}}
+      <select name="ability">
+        <option value="">—</option>
+        {{#each abilities}}<option value="{{id}}" {{#if disabled}}disabled{{/if}}>{{name}} ({{note}})</option>{{/each}}
+      </select>
+    </label>
+    {{/if}}
+    {{#if attributes.length}}
+    <label data-tooltip="{{localize 'ULTRA.Shot.attributeHint'}}">{{localize 'ULTRA.Shot.attribute'}}
+      <select name="attribute">
+        <option value="">—</option>
+        {{#each attributes}}<option value="{{id}}">{{name}}</option>{{/each}}
+      </select>
+    </label>
+    {{/if}}
+    <label>{{localize 'ULTRA.Shot.manualTitle'}}
+      <select name="manual">{{#each manual}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+    </label>
+  </div>
+  {{#if inspiration}}
+  <label class="v-check"><input type="checkbox" name="inspiration"> {{localize 'ULTRA.Shot.inspiration' n=inspiration}}</label>
+  {{/if}}
+</div>

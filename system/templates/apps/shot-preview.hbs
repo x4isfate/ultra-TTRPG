@@ -1,0 +1,14 @@
+{{#if possible}}
+<div class="u-chance">
+  <b class="u-chance-value">{{chance}}%</b>
+  <span class="u-chance-side">
+    <span>{{localize 'ULTRA.Shot.critChance' n=crit}}</span>
+    <span>{{band}}{{#if flank}} · {{localize 'ULTRA.Shot.flank'}}{{/if}}</span>
+    <span>{{localize 'ULTRA.Shot.damageLine' graze=damage.graze body=damage.body crit=damage.crit}}</span>
+  </span>
+</div>
+{{> "systems/ultra/templates/parts/zones.hbs"}}
+{{else}}
+<p class="u-hot">{{localize 'ULTRA.Shot.impossible'}}</p>
+{{/if}}
+<ul class="u-breakdown">{{#each rows}}<li><span>{{label}}</span><b>{{text}}</b></li>{{/each}}</ul>

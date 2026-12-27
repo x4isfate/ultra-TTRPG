@@ -1,0 +1,118 @@
+<section class="tab v-pane {{tab.cssClass}}" data-group="primary" data-tab="combat">
+  {{#if canRoll}}
+  <div class="u-actions">
+    {{#each actions}}
+    <button type="button" class="v-btn {{#if active}}active{{/if}}" data-action="command" data-command="action" data-action-id="{{id}}"><i class="{{icon}}"></i> {{label}}{{#if showCost}} <small>{{localize 'ULTRA.Unit.ap' n=cost}}</small>{{/if}}</button>
+    {{/each}}
+  </div>
+  {{/if}}
+
+  <div class="v-block">
+    <div class="v-pane-head">
+      <h3 class="v-eyebrow">{{localize 'ULTRA.Combat.weapons'}}</h3>
+      {{#if editable}}<button type="button" class="v-btn" data-action="itemCreate" data-type="weapon"><i class="fa-solid fa-plus"></i> {{localize 'VITRUVIUM.Sheet.add'}}</button>{{/if}}
+    </div>
+    {{#unless weapons.length}}<p class="v-empty">{{localize 'VITRUVIUM.Sheet.dropHint'}}</p>{{/unless}}
+    <ol class="v-items">
+      {{#each weapons}}
+      <li class="v-item u-weapon draggable {{#if expanded}}open{{/if}} {{#unless equipped}}stowed{{/unless}}" data-item-id="{{id}}">
+        <div class="v-item-row">
+          <img class="v-item-img" src="{{img}}" alt="">
+          <button type="button" class="v-item-name" data-action="itemToggle" aria-expanded="{{#if expanded}}true{{else}}false{{/if}}">
+            <span>{{name}}</span>{{#if feature}}<em class="v-item-sub" data-tooltip="{{feature.hint}}">{{feature.label}}</em>{{/if}}
+          </button>
+          <span class="u-num" data-tooltip="{{localize 'ULTRA.Weapon.damageHint' crit=crit}}"><b>{{damage}}</b><small>{{localize 'ULTRA.Weapon.damage'}}</small></span>
+          <span class="u-num" data-tooltip="{{localize 'ULTRA.Weapon.rangeHint' n=effective max=limit}}"><b>{{effective}}/{{limit}}</b><small>{{localize 'ULTRA.Weapon.range'}}</small></span>
+          <span class="u-rounds" data-tooltip="{{localize 'ULTRA.Weapon.ammo'}} {{ammo.value}}/{{ammo.max}}">
+            {{#each rounds}}<button type="button" class="u-round {{#if on}}on{{/if}}" data-action="setAmmo" data-value="{{n}}" aria-label="{{n}}" {{#unless ../../editable}}disabled{{/unless}}></button>{{/each}}
+          </span>
+          <span class="v-item-ctl">
+            {{#if ../canRoll}}
+            <button type="button" data-action="command" data-command="shoot" data-tooltip="{{localize 'ULTRA.Action.shoot'}}"><i class="fa-solid fa-crosshairs"></i></button>
+            <button type="button" data-action="command" data-command="reload" data-tooltip="{{localize 'ULTRA.Action.reload'}}"><i class="fa-solid fa-rotate"></i></button>
+            {{/if}}
+            {{#if ../editable}}
+            <button type="button" class="{{#if equipped}}on{{/if}}" data-action="toggleEquipped" data-tooltip="{{localize 'ULTRA.Weapon.equipped'}}"><i class="fa-solid fa-hand-fist"></i></button>
+            <button type="button" data-action="itemEdit" data-tooltip="{{localize 'VITRUVIUM.Sheet.edit'}}"><i class="fa-solid fa-pen"></i></button>
+            <button type="button" data-action="itemDelete" data-tooltip="{{localize 'VITRUVIUM.Sheet.delete'}}"><i class="fa-solid fa-trash"></i></button>
+            {{/if}}
+          </span>
+        </div>
+        <div class="v-item-more"><div class="v-item-more-inner">{{#if description}}<div class="v-item-desc v-rich">{{{description}}}</div>{{else}}<p class="v-item-desc v-empty">{{localize 'VITRUVIUM.Sheet.noDescription'}}</p>{{/if}}</div></div>
+      </li>
+      {{/each}}
+    </ol>
+  </div>
+
+  <div class="v-block">
+    <div class="v-pane-head">
+      <h3 class="v-eyebrow">{{localize 'ULTRA.Combat.armor'}}</h3>
+      {{#if editable}}<button type="button" class="v-btn" data-action="itemCreate" data-type="armor"><i class="fa-solid fa-plus"></i> {{localize 'VITRUVIUM.Sheet.add'}}</button>{{/if}}
+    </div>
+    <ol class="v-items">
+      {{#each armors}}
+      <li class="v-item draggable {{#if expanded}}open{{/if}} {{#unless equipped}}stowed{{/unless}}" data-item-id="{{id}}">
+        <div class="v-item-row">
+          <img class="v-item-img" src="{{img}}" alt="">
+          <button type="button" class="v-item-name" data-action="itemToggle" aria-expanded="{{#if expanded}}true{{else}}false{{/if}}"><span>{{name}}</span></button>
+          <span class="u-num"><b>{{absorb}}</b><small>{{localize 'ULTRA.Armor.absorb'}}</small></span>
+          <span class="u-num"><b>{{durability.value}}/{{durability.max}}</b><small>{{localize 'ULTRA.Armor.durability'}}</small></span>
+          <span class="v-item-ctl">
+            {{#if ../editable}}
+            <button type="button" class="{{#if equipped}}on{{/if}}" data-action="toggleEquipped" data-tooltip="{{localize 'ULTRA.Armor.equipped'}}"><i class="fa-solid fa-shirt"></i></button>
+            <button type="button" data-action="itemEdit" data-tooltip="{{localize 'VITRUVIUM.Sheet.edit'}}"><i class="fa-solid fa-pen"></i></button>
+            <button type="button" data-action="itemDelete" data-tooltip="{{localize 'VITRUVIUM.Sheet.delete'}}"><i class="fa-solid fa-trash"></i></button>
+            {{/if}}
+          </span>
+        </div>
+        <div class="v-item-more"><div class="v-item-more-inner">{{#if description}}<div class="v-item-desc v-rich">{{{description}}}</div>{{else}}<p class="v-item-desc v-empty">{{localize 'VITRUVIUM.Sheet.noDescription'}}</p>{{/if}}</div></div>
+      </li>
+      {{/each}}
+    </ol>
+  </div>
+
+  <div class="v-block">
+    <div class="v-pane-head">
+      <h3 class="v-eyebrow">{{localize 'ULTRA.Combat.gear'}}</h3>
+      {{#if editable}}<button type="button" class="v-btn" data-action="itemCreate" data-type="gear"><i class="fa-solid fa-plus"></i> {{localize 'VITRUVIUM.Sheet.add'}}</button>{{/if}}
+    </div>
+    <ol class="v-items">
+      {{#each gear}}
+      <li class="v-item draggable {{#if expanded}}open{{/if}}" data-item-id="{{id}}">
+        <div class="v-item-row">
+          <img class="v-item-img" src="{{img}}" alt="">
+          <button type="button" class="v-item-name" data-action="itemToggle" aria-expanded="{{#if expanded}}true{{else}}false{{/if}}"><span>{{name}}</span><em class="v-item-sub" data-tooltip="{{hint}}">{{label}}</em></button>
+          <span class="v-counter">
+            {{#if ../editable}}<button type="button" class="v-step" data-action="stepQuantity" data-delta="-1" aria-label="−1"><i class="fa-solid fa-minus"></i></button>{{/if}}
+            <span class="v-counter-value">{{quantity}}</span>
+            {{#if ../editable}}<button type="button" class="v-step" data-action="stepQuantity" data-delta="1" aria-label="+1"><i class="fa-solid fa-plus"></i></button>{{/if}}
+          </span>
+          <span class="v-item-ctl">
+            {{#if ../canRoll}}{{#if usable}}<button type="button" data-action="command" data-command="use" data-tooltip="{{localize 'ULTRA.Action.use'}}"><i class="fa-solid fa-hand-pointer"></i></button>{{/if}}{{/if}}
+            {{#if ../editable}}
+            <button type="button" data-action="itemEdit" data-tooltip="{{localize 'VITRUVIUM.Sheet.edit'}}"><i class="fa-solid fa-pen"></i></button>
+            <button type="button" data-action="itemDelete" data-tooltip="{{localize 'VITRUVIUM.Sheet.delete'}}"><i class="fa-solid fa-trash"></i></button>
+            {{/if}}
+          </span>
+        </div>
+        <div class="v-item-more"><div class="v-item-more-inner">{{#if description}}<div class="v-item-desc v-rich">{{{description}}}</div>{{else}}<p class="v-item-desc v-empty">{{localize 'VITRUVIUM.Sheet.noDescription'}}</p>{{/if}}</div></div>
+      </li>
+      {{/each}}
+    </ol>
+  </div>
+
+  {{#if effects.length}}
+  <div class="v-block">
+    <h3 class="v-eyebrow">{{localize 'ULTRA.Combat.effects'}}</h3>
+    <ul class="u-effects">
+      {{#each effects}}
+      <li class="{{#if injury}}injury{{/if}}" data-effect-id="{{id}}">
+        <img src="{{img}}" alt="">
+        <span><b>{{name}}</b>{{#if text}} <span class="u-effect-text">{{text}}</span>{{/if}}</span>
+        {{#if ../editable}}<button type="button" class="v-icon-btn" data-action="deleteEffect" data-tooltip="{{localize 'ULTRA.Combat.removeEffect'}}"><i class="fa-solid fa-xmark"></i></button>{{/if}}
+      </li>
+      {{/each}}
+    </ul>
+  </div>
+  {{/if}}
+</section>
